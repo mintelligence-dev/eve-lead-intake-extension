@@ -48,7 +48,7 @@
     "motion": "^14.14.0",
     "nanoid": "^6.0.2",
     "next": "^16.3.0-preview.6",
-    "postgres": "^3.4.9",
+    "postgres": "^4.1.1",
     "radix-ui": "^1.4.3",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
