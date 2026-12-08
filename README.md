@@ -24,7 +24,7 @@ Deploy your own copy of the example app. The button asks for your Resend key, se
 
 | | What it is | How to use it |
 |---|---|---|
-| [`packages/eve`](packages/eve) | The eve extension: a Resend email channel, the `enrich_sender` and `save_lead` tools, the intake instructions, a daily job, and a `./desk` export for web pages | `npm install @eve-lead-intake-extension/eve`, then mount it ([Quick start](#quick-start-add-it-to-your-agent)) |
+| [`packages/eve`](packages/eve) | The eve extension: a Resend email channel, the `save_lead` tool, the context.dev connection (`connection/context`), the intake instructions, a daily job, and a `./desk` export for web pages | `npm install @eve-lead-intake-extension/eve`, then mount it ([Quick start](#quick-start-add-it-to-your-agent)) |
 | [`packages/core`](packages/core) | The rules on their own, with no framework and no dependencies: lead fields, scores, automated-email detection, signed tokens | `npm install @eve-lead-intake-extension/core` |
 | [`examples/lead-intake-agent`](examples/lead-intake-agent) | A complete app built on the extension: leads table, field settings, customer form and AI test page, styled with [Mintel UI](https://mintel-ui.vercel.app) | [Deploy your own copy](#deploy-the-example-app) |
 
@@ -35,13 +35,13 @@ Customer ── email ──▶ Resend ── webhook (signed) ──▶ /eve/v1
                                                         │
          skip automated mail and duplicates → new row in the Google Sheet ("analyzing")
                                                         │
-   agent: enrich_sender (company lookup) → save_lead (intent, fields, Hot/Warm/Cold score → same row)
+   agent: context.dev MCP (company lookup) → save_lead (intent, fields, Hot/Warm/Cold score → same row)
                                                         │
 Customer ◀── short reply + contact-form link ── Resend ◀┘
 ```
 
 1. **Every email is saved before the model runs**, so an AI outage never loses a lead.
-2. **The agent reads it like a sales rep**: it looks up the sender's company ([context.dev](https://context.dev), optional), fills structured fields (name, title, company, phone, product, team size, budget, timeline, request, urgency) and scores the lead with a one-line reason.
+2. **The agent reads it like a sales rep**: it looks up the sender's company through eve's [context.dev connection](https://eve.dev/integrations/context) (optional), fills structured fields (name, title, company, phone, product, team size, budget, timeline, request, urgency) and scores the lead with a one-line reason.
 3. **Spam is kept aside and never answered.** Auto-replies, bounces, mailing lists and no-reply senders never reach the agent.
 4. **The customer gets a short acknowledgment** in their own language, in the same thread, with a link to confirm their contact details (with PDPA consent). The agent never quotes prices or makes promises.
 5. **Your team works the leads** on a web page: filter by score, search, edit, export to Excel, and re-run stuck analyses.
@@ -86,7 +86,7 @@ export default lead({
 });
 ```
 
-Your agent gets `lead__save_lead`, `lead__enrich_sender`, the `lead__resend` channel (webhook at `/eve/v1/resend`), the re-analyze route and the daily job. The extension only describes lead intake; your agent keeps its own identity and model.
+Your agent gets `lead__save_lead`, the `lead__context` connection (context.dev's MCP server, limited to `brand-retrieve-unified` and `web-search`), the `lead__resend` channel (webhook at `/eve/v1/resend`), the re-analyze route and the daily job. The extension only describes lead intake; your agent keeps its own identity and model.
 
 Web pages and other code outside the agent use `openLeadDesk()` from `@eve-lead-intake-extension/eve/desk`, with the same settings, to read and change leads, fields, form links and admin sessions. The example app shares one config module between the mount and the desk: [`lead-intake.config.ts`](examples/lead-intake-agent/lead-intake.config.ts) and [`lead.desk.ts`](examples/lead-intake-agent/lead.desk.ts). Every setting is described in [`packages/eve`](packages/eve#settings).
 
@@ -130,6 +130,15 @@ Read, filter and chart the sheet as you like, and add your own columns to the ri
 
 To check the setup from your machine, fill in `.env.local`, then run `npm run build:eve` at the repository root and `node --env-file=.env.local scripts/check-sheet.mjs` in `examples/lead-intake-agent`. It creates the tabs and prints how many leads there are.
 
+## Set up context.dev
+
+The agent looks up each sender's company with [context.dev](https://context.dev) through its hosted MCP server, the same server as eve's [`connection/context`](https://eve.dev/integrations/context). That registry entry signs in each end-user through Vercel Connect; an inbound email has no signed-in user, so this connection signs in as the app with an API key instead, which context.dev accepts as a Bearer token.
+
+1. Sign up at [context.dev](https://context.dev) and create a key under **Dashboard → API keys**. That is `CONTEXT_API_KEY`; mark it **Sensitive** in Vercel.
+2. That's all: no Vercel Connect setup is needed.
+
+Only two read-only tools are exposed: `brand-retrieve-unified` (company profile from the sender's address) and `web-search` (fallback by domain). The server's other tools, which start paid crawls or change account settings, are filtered out because email text is untrusted. Senders on free mailboxes (gmail.com, outlook.com, …) are not looked up. Each lookup uses context.dev credits.
+
 ## Set up Resend
 
 [Resend](https://resend.com) receives the customers' emails and sends the replies. You need four values from it:
@@ -168,7 +177,7 @@ Every variable is described in [`.env.example`](examples/lead-intake-agent/.env.
 | `RESEND_API_KEY`, `RESEND_FROM_ADDRESS`, `RESEND_WEBHOOK_SECRET` | ✓ | Email in and out ([Set up Resend](#set-up-resend)) |
 | `RESEND_REPLY_TO` | recommended | Your inbound address |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | ✓ | Web login |
-| `CONTEXT_API_KEY` | | Company lookup by sender ([context.dev](https://context.dev)). Without it the agent works from the email alone. |
+| `CONTEXT_API_KEY` | recommended | Company lookup by sender through context.dev's MCP server ([Set up context.dev](#set-up-contextdev)). Without it the agent works from the email alone. |
 | `AI_GATEWAY_API_KEY` | off Vercel only | AI Gateway key for running outside Vercel |
 | `AI_MODEL`, `AI_FALLBACK_MODEL` | | `provider/model` ids from the [AI Gateway catalog](https://vercel.com/ai-gateway/models). Defaults: `anthropic/claude-haiku-5.5`, falling back to `google/gemini-3.5-flash-lite`. |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | | Call Gemini directly instead of through the Gateway |
@@ -207,7 +216,8 @@ packages/core/src/              rules: fields, scores, automated-email check, pr
 packages/eve/extension/         the extension (mounted as lead__…)
   extension.ts                  every setting (zod)
   instructions/                 intake workflow, scoring rubric, guardrails, live field list
-  tools/                        enrich_sender, save_lead
+  tools/                        save_lead
+  connections/context.ts        context.dev MCP (eve's connection/context), API key, read-only tools only
   channels/                     resend (email in/out), lead-admin (re-analyze)
   schedules/daily-maintenance   09:00 Bangkok: re-run stuck analyses
   lib/leads-db.ts, sheets.ts    the Leads tab, and the Google Sheets client (service account, RAW writes)

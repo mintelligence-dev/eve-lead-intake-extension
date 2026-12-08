@@ -29,7 +29,7 @@ The file name is the prefix. Mounted as `lead.ts`, the agent gets:
 | Contribution | Name | What it does |
 |---|---|---|
 | Channel | `lead__resend` | Resend webhook at `/eve/v1/resend`. Saves each email before the model runs, skips automated mail, dedupes webhook retries, never replies to spam, caps replies per thread per day, and appends the form link to the first reply. |
-| Tool | `lead__enrich_sender` | Company lookup by the sender's email (context.dev). Says so when it isn't set up. |
+| Connection | `lead__context` | context.dev's MCP server ([`connection/context`](https://eve.dev/integrations/context)), signed in with `enrichment.contextApiKey` and limited to `brand-retrieve-unified` and `web-search`. Not added without a key. |
 | Tool | `lead__save_lead` | Saves the lead: intent, score, reason and the configured fields. Completes the row the channel saved. |
 | Instructions | `1-workflow.md`, `2-lead-fields.ts` | The intake workflow, the scoring rubric, the untrusted-input rules, and the live field list. They don't set the agent's identity. |
 | Channel | `lead__lead-admin` | `POST /eve/v1/lead-admin/reanalyze/:leadId` for a signed-in admin. |
@@ -48,7 +48,7 @@ The file name is the prefix. Mounted as `lead.ts`, the agent gets:
 | `email.replyTo` | none | Your inbound address, so customer replies come back. |
 | `email.apiKey`, `email.webhookSecret` | `RESEND_API_KEY`, `RESEND_WEBHOOK_SECRET` | Read by the Resend adapter when left out. |
 | `email.maxFollowUpsPerDay` | `3` | |
-| `enrichment.contextApiKey` | none | Leave `enrichment` out to skip the company lookup. |
+| `enrichment.contextApiKey` | none | context.dev API key for the `context` connection (sent as a Bearer token; no Vercel Connect). Leave `enrichment` out to skip the company lookup. |
 | `form.baseUrl` | none | Public origin of the page that serves `/f/<token>`. Leave out to send no form link. |
 | `form.secret`, `form.validDays` | session secret, `14` | |
 | `dataLanguage` | `"Thai"` | Language of the lead data the model writes. Replies follow the customer. |

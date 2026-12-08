@@ -24,7 +24,7 @@ deploy แอปตัวอย่างเป็นของคุณเอง�
 
 | | คืออะไร | ใช้ยังไง |
 |---|---|---|
-| [`packages/eve`](packages/eve) | ตัว eve extension: ช่องทางอีเมล Resend, tool `enrich_sender` และ `save_lead`, คำสั่ง AI สำหรับรับ lead, งานประจำวัน และ `./desk` ให้หน้าเว็บใช้ | `npm install @eve-lead-intake-extension/eve` แล้ว mount ([เริ่มใช้](#เริ่มใช้-ใส่ใน-agent-ของคุณ)) |
+| [`packages/eve`](packages/eve) | ตัว eve extension: ช่องทางอีเมล Resend, tool `save_lead`, connection ของ context.dev (`connection/context`), คำสั่ง AI สำหรับรับ lead, งานประจำวัน และ `./desk` ให้หน้าเว็บใช้ | `npm install @eve-lead-intake-extension/eve` แล้ว mount ([เริ่มใช้](#เริ่มใช้-ใส่ใน-agent-ของคุณ)) |
 | [`packages/core`](packages/core) | กติกาล้วนๆ ไม่ผูก framework ไม่มี dependency: ฟิลด์ lead, คะแนน, ตรวจเมลอัตโนมัติ, token ที่เซ็นกันปลอม | `npm install @eve-lead-intake-extension/core` |
 | [`examples/lead-intake-agent`](examples/lead-intake-agent) | แอปเต็มที่ใช้ extension นี้: ตาราง lead, ตั้งค่าฟิลด์, ฟอร์มลูกค้า, หน้าทดสอบ AI หน้าตาใช้ [Mintel UI](https://mintel-ui.vercel.app) | [ติดตั้งของคุณเอง](#ติดตั้งแอปตัวอย่าง) |
 
@@ -35,13 +35,13 @@ deploy แอปตัวอย่างเป็นของคุณเอง�
                                                         │
          ข้ามเมลอัตโนมัติและเมลซ้ำ → เพิ่มแถวใหม่ใน Google Sheet ("กำลังวิเคราะห์")
                                                         │
-   agent: enrich_sender (หาข้อมูลบริษัท) → save_lead (intent ข้อมูลแยกช่อง คะแนน → แถวเดิม)
+   agent: context.dev MCP (หาข้อมูลบริษัท) → save_lead (intent ข้อมูลแยกช่อง คะแนน → แถวเดิม)
                                                         │
 ลูกค้า ◀── คำตอบสั้นๆ + ลิงก์ฟอร์ม ── Resend ◀──────────┘
 ```
 
 1. **บันทึกอีเมลทุกฉบับก่อนเรียก AI** AI ล่มแล้ว lead ก็ไม่หาย
-2. **AI อ่านเหมือนพนักงานขาย** หาข้อมูลบริษัทผู้ส่ง ([context.dev](https://context.dev) ไม่บังคับ) กรอกข้อมูลแยกช่อง (ชื่อ ตำแหน่ง บริษัท เบอร์ สินค้า ขนาดทีม งบ ช่วงเวลา สิ่งที่ขอ ความเร่งด่วน) และให้คะแนนพร้อมเหตุผลหนึ่งบรรทัด
+2. **AI อ่านเหมือนพนักงานขาย** หาข้อมูลบริษัทผู้ส่งผ่าน [connection ของ context.dev](https://eve.dev/integrations/context) ใน eve (ไม่บังคับ) กรอกข้อมูลแยกช่อง (ชื่อ ตำแหน่ง บริษัท เบอร์ สินค้า ขนาดทีม งบ ช่วงเวลา สิ่งที่ขอ ความเร่งด่วน) และให้คะแนนพร้อมเหตุผลหนึ่งบรรทัด
 3. **สแปมเก็บแยกไว้และไม่ตอบ** ส่วนเมลตอบกลับอัตโนมัติ bounce mailing list และ no-reply ไม่ถึง AI เลย
 4. **ลูกค้าได้คำตอบสั้นๆ** ในภาษาของลูกค้า ต่อเธรดเดิม พร้อมลิงก์ยืนยันข้อมูลติดต่อ (มีช่องยินยอม PDPA) AI ไม่ให้ราคาหรือรับปากแทนทีม
 5. **ทีมขายดู lead บนหน้าเว็บ** กรองตามคะแนน ค้นหา แก้ไข Export Excel และสั่งวิเคราะห์ใหม่ได้
@@ -86,7 +86,7 @@ export default lead({
 });
 ```
 
-agent จะได้ `lead__save_lead`, `lead__enrich_sender`, ช่องทาง `lead__resend` (webhook ที่ `/eve/v1/resend`), route "วิเคราะห์ใหม่" และงานประจำวัน คำสั่ง AI ของ extension บอกแค่เรื่องรับ lead ตัวตนและ model ของ agent ยังเป็นของคุณ
+agent จะได้ `lead__save_lead`, connection `lead__context` (MCP server ของ context.dev เปิดเฉพาะ `brand-retrieve-unified` และ `web-search`), ช่องทาง `lead__resend` (webhook ที่ `/eve/v1/resend`), route "วิเคราะห์ใหม่" และงานประจำวัน คำสั่ง AI ของ extension บอกแค่เรื่องรับ lead ตัวตนและ model ของ agent ยังเป็นของคุณ
 
 หน้าเว็บหรือโค้ดที่ไม่ได้รันใน agent ใช้ `openLeadDesk()` จาก `@eve-lead-intake-extension/eve/desk` ด้วยค่าเดียวกัน เพื่ออ่านและแก้ lead, ฟิลด์, ลิงก์ฟอร์ม และ session ผู้ดูแล แอปตัวอย่างใช้ config ไฟล์เดียวร่วมกันทั้ง mount และ desk: [`lead-intake.config.ts`](examples/lead-intake-agent/lead-intake.config.ts) และ [`lead.desk.ts`](examples/lead-intake-agent/lead.desk.ts) ดูค่าที่ตั้งได้ทั้งหมดใน [`packages/eve`](packages/eve#settings)
 
@@ -130,6 +130,15 @@ lead และการตั้งค่าเก็บใน Google Sheet ไ�
 
 ตรวจการตั้งค่าจากเครื่องตัวเองได้: กรอก `.env.local` แล้วรัน `npm run build:eve` ที่โฟลเดอร์บนสุดของ repo ตามด้วย `node --env-file=.env.local scripts/check-sheet.mjs` ในโฟลเดอร์ `examples/lead-intake-agent` สคริปต์จะสร้างแท็บและบอกจำนวน lead
 
+## ตั้งค่า context.dev
+
+agent หาข้อมูลบริษัทของผู้ส่งด้วย [context.dev](https://context.dev) ผ่าน MCP server ของเขา ซึ่งเป็น server เดียวกับ [`connection/context`](https://eve.dev/integrations/context) ของ eve ตัวใน registry ให้ผู้ใช้แต่ละคน sign in ผ่าน Vercel Connect แต่อีเมลที่เข้ามาไม่มีผู้ใช้ login อยู่ connection นี้จึง sign in ในนามแอปด้วย API key แทน (context.dev รับ key เป็น Bearer token)
+
+1. สมัคร [context.dev](https://context.dev) แล้วสร้าง key ที่ **Dashboard → API keys** นั่นคือ `CONTEXT_API_KEY` ตั้งเป็น **Sensitive** ใน Vercel
+2. แค่นั้น ไม่ต้องตั้ง Vercel Connect
+
+เปิดให้ AI ใช้แค่ 2 tool ที่อ่านข้อมูลอย่างเดียว คือ `brand-retrieve-unified` (ข้อมูลบริษัทจากอีเมลผู้ส่ง) และ `web-search` (ค้นจากโดเมนเมื่อหาไม่เจอ) tool อื่นของ server เช่น สั่ง crawl ที่เสียเงิน หรือแก้การตั้งค่าบัญชี ถูกกรองออก เพราะเนื้ออีเมลเป็นข้อมูลที่เชื่อไม่ได้ ผู้ส่งที่ใช้อีเมลฟรี (gmail.com, outlook.com, …) จะไม่ถูกค้น และการค้นแต่ละครั้งใช้ credit ของ context.dev
+
 ## ตั้งค่า Resend
 
 [Resend](https://resend.com) ทำหน้าที่รับอีเมลจากลูกค้าและส่งคำตอบออกไป ต้องเอาค่ามาใส่ 4 ตัว:
@@ -168,7 +177,7 @@ lead และการตั้งค่าเก็บใน Google Sheet ไ�
 | `RESEND_API_KEY`, `RESEND_FROM_ADDRESS`, `RESEND_WEBHOOK_SECRET` | ✓ | รับ-ส่งอีเมล ([ตั้งค่า Resend](#ตั้งค่า-resend)) |
 | `RESEND_REPLY_TO` | แนะนำ | ที่อยู่รับเมล |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | ✓ | login หน้าเว็บ |
-| `CONTEXT_API_KEY` | | หาข้อมูลบริษัทผู้ส่ง ([context.dev](https://context.dev)) ถ้าไม่ใส่ AI ใช้ข้อมูลจากอีเมลอย่างเดียว |
+| `CONTEXT_API_KEY` | แนะนำ | หาข้อมูลบริษัทผู้ส่งผ่าน MCP server ของ context.dev ([ตั้งค่า context.dev](#ตั้งค่า-contextdev)) ถ้าไม่ใส่ AI ใช้ข้อมูลจากอีเมลอย่างเดียว |
 | `AI_GATEWAY_API_KEY` | เฉพาะนอก Vercel | key ของ AI Gateway ตอนรันนอก Vercel |
 | `AI_MODEL`, `AI_FALLBACK_MODEL` | | ชื่อ `provider/model` จาก [AI Gateway catalog](https://vercel.com/ai-gateway/models) ค่าเริ่มต้น `anthropic/claude-haiku-5.5` สำรองด้วย `google/gemini-3.5-flash-lite` |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | | เรียก Gemini ตรงแทน AI Gateway |
@@ -207,7 +216,8 @@ packages/core/src/              กติกา: ฟิลด์ คะแนน
 packages/eve/extension/         ตัว extension (mount แล้วได้ชื่อ lead__…)
   extension.ts                  ค่าที่ตั้งได้ทั้งหมด (zod)
   instructions/                 ขั้นตอนรับ lead เกณฑ์คะแนน กติกา และรายการฟิลด์ล่าสุด
-  tools/                        enrich_sender, save_lead
+  tools/                        save_lead
+  connections/context.ts        MCP ของ context.dev (connection/context ของ eve) ใช้ API key เปิดเฉพาะ tool ที่อ่านอย่างเดียว
   channels/                     resend (รับ-ส่งอีเมล), lead-admin (วิเคราะห์ใหม่)
   schedules/daily-maintenance   09:00 เวลาไทย: วิเคราะห์รายการค้าง
   lib/leads-db.ts, sheets.ts    แท็บ Leads และตัวเชื่อม Google Sheets (service account, เขียนแบบ RAW)
