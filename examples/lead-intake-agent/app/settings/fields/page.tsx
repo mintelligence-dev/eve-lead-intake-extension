@@ -1,9 +1,8 @@
-import { SheetIcon } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ThemeToggle } from "@/components/theme-toggle";
-import { Button } from "@/components/ui/button";
+import { AppShell } from "@/components/app-shell";
+import { BlurFade } from "@/components/ui/blur-fade";
 import { getI18n } from "@/lib/i18n/server";
+import { shellCounts } from "@/lib/shell-counts";
 import { FieldsEditor } from "./fields-editor";
 import { desk } from "@/lead.desk";
 
@@ -13,32 +12,27 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function FieldSettingsPage() {
-  const [fields, isDefault, { t }] = await Promise.all([
+  const [fields, isDefault, counts, { t }] = await Promise.all([
     desk.getLeadFields(),
     desk.usingDefaultFields().catch(() => true),
+    shellCounts(),
     getI18n(),
   ]);
   return (
-    <main className="mx-auto flex min-h-dvh max-w-4xl flex-col gap-4 p-4 sm:p-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-medium text-2xl tracking-tight">{t.fields.pageTitle}</h1>
-          <p className="text-muted-foreground text-sm">
-            {t.fields.pageIntro}
-            {isDefault ? t.fields.usingDefaults : null}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button asChild size="sm" variant="outline">
-            <Link href="/leads">
-              <SheetIcon className="size-4" />
-              {t.common.leads}
-            </Link>
-          </Button>
-          <ThemeToggle />
-        </div>
-      </header>
-      <FieldsEditor initialFields={[...fields]} />
-    </main>
+    <AppShell
+      active="fields"
+      counts={counts}
+      description={
+        <>
+          {t.fields.pageIntro}
+          {isDefault ? t.fields.usingDefaults : null}
+        </>
+      }
+      title={t.fields.pageTitle}
+    >
+      <BlurFade className="mx-auto max-w-4xl" delay={0.1}>
+        <FieldsEditor initialFields={[...fields]} />
+      </BlurFade>
+    </AppShell>
   );
 }

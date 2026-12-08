@@ -3,6 +3,7 @@
 import { AlertTriangleIcon, RefreshCwIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/lib/i18n/client";
@@ -54,25 +55,25 @@ export function AnalysisBadge({ leadId, status }: { readonly leadId: number; rea
   const failed = status === "failed" && !dispatched;
 
   return (
-    <div className="flex items-center gap-1.5 whitespace-nowrap text-xs">
+    <div className="flex flex-wrap items-center gap-1.5 text-xs">
       {failed ? (
-        <span className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-300">
-          <AlertTriangleIcon className="size-3.5" />
+        <Badge className="gap-1 whitespace-nowrap" variant="warning">
+          <AlertTriangleIcon className="size-3" />
           {t.analysis.failed}
-        </span>
+        </Badge>
       ) : (
-        <span
-          className="inline-flex items-center gap-1 text-muted-foreground"
-          title={t.analysis.analyzingTitle}
-        >
+        <Badge className="gap-1 whitespace-nowrap" title={t.analysis.analyzingTitle} variant="soft">
           <Spinner className="size-3" />
           {t.analysis.analyzing}
-        </span>
+        </Badge>
       )}
       {!dispatched && (
         <Button
           disabled={sending}
-          onClick={reanalyze}
+          onClick={(event) => {
+            event.stopPropagation();
+            void reanalyze();
+          }}
           size="xs"
           title={error ?? t.analysis.retryTitle}
           type="button"

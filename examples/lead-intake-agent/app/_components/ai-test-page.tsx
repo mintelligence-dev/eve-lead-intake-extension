@@ -2,28 +2,37 @@
 
 import { type EveMessage, type EveToolPart, useEveAgent } from "eve/react";
 import {
-  AlertCircleIcon,
-  CheckCircle2Icon,
-  CircleIcon,
+  CheckIcon,
   FlaskConicalIcon,
-  LogOutIcon,
+  MailIcon,
   RotateCcwIcon,
   SendIcon,
-  SheetIcon,
+  SparklesIcon,
   SquareIcon,
-  XCircleIcon,
+  WandSparklesIcon,
+  XIcon,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useEffect, useState, type CSSProperties } from "react";
 import { MessageResponse } from "@/components/ai-elements/message";
 import { Shimmer } from "@/components/ai-elements/shimmer";
-import { ThemeToggle } from "@/components/theme-toggle";
+import { AppShell } from "@/components/app-shell";
+import { FlowBeams } from "@/components/flow-beams";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { BlurFade } from "@/components/ui/blur-fade";
+import { BorderBeam } from "@/components/ui/border-beam";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { ShimmerButton } from "@/components/ui/shimmer-button";
+import { ShineBorder } from "@/components/ui/shine-border";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
-import { logout } from "@/app/login/actions";
-import { cn } from "@/lib/utils";
+import { Timeline, TimelineItem } from "@/components/ui/timeline";
 import { useI18n } from "@/lib/i18n/client";
+import { cn } from "@/lib/utils";
 import { fmt } from "@/lib/i18n/messages";
 import { getLeadResult } from "../leads/actions";
 import { ScoreBadge } from "../leads/lead-badges";
@@ -74,7 +83,13 @@ function toolState(part: EveToolPart | undefined): StepState | undefined {
   return "running";
 }
 
-export function AiTestPage({ sessionId }: { readonly sessionId?: string }) {
+export function AiTestPage({
+  sessionId,
+  counts,
+}: {
+  readonly sessionId?: string;
+  readonly counts?: { readonly spam: number; readonly test: number };
+}) {
   const { t } = useI18n();
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [cancelError, setCancelError] = useState<string>();
@@ -177,144 +192,182 @@ export function AiTestPage({ sessionId }: { readonly sessionId?: string }) {
     });
   };
 
+  const fillSample = () => {
+    const sample = { email: "somchai@example.co.th", subject: t.test.sampleSubject, body: t.test.sampleBody };
+    setDraft(sample);
+    writeDraft(sample);
+  };
+
   return (
-    <main className="min-h-dvh bg-grouped text-foreground">
-      <header className="mx-auto flex max-w-2xl items-center justify-between gap-2 px-4 pt-4">
-        <Button onClick={() => window.location.assign("/leads")} size="sm" type="button" variant="ghost">
-          <SheetIcon className="size-4" />
-          Leads
-        </Button>
-        <div className="flex items-center gap-1">
-          <ThemeToggle />
-          <form action={logout}>
-            <Button aria-label={t.common.logout} size="sm" type="submit" variant="ghost">
-              <LogOutIcon className="size-4" />
-            </Button>
-          </form>
-        </div>
-      </header>
-
-      <div className="mx-auto flex max-w-2xl flex-col gap-6 px-4 pt-4 pb-16">
-        <section className="rounded-2xl border bg-card p-6 shadow-sm sm:p-8">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-2.5 py-0.5 font-medium text-amber-700 text-xs dark:text-amber-300">
-            <FlaskConicalIcon className="size-3.5" />
-            {t.test.badge}
-          </span>
-          <h1 className="mt-3 font-semibold text-xl tracking-tight">{t.test.title}</h1>
-          <p className="mt-1 text-muted-foreground text-sm">
-            {t.test.introBefore}
-            <strong>{t.test.introStrong}</strong>
-            {t.test.introAfter}
-          </p>
-
-          <form
-            className="mt-6 flex flex-col gap-4"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void send();
-            }}
-          >
-            <Field label={t.test.email}>
-              <Input
-                className="h-10"
-                disabled={isSent}
-                onChange={(event) => update("email")(event.currentTarget.value)}
-                placeholder="customer@example.com"
-                type="email"
-                value={form.email}
-              />
-            </Field>
-            <Field label={t.test.subject}>
-              <Input
-                className="h-10"
-                disabled={isSent}
-                onChange={(event) => update("subject")(event.currentTarget.value)}
-                placeholder={t.test.subjectPlaceholder}
-                value={form.subject}
-              />
-            </Field>
-            <Field label={t.test.body}>
-              <Textarea
-                disabled={isSent}
-                onChange={(event) => update("body")(event.currentTarget.value)}
-                placeholder={t.test.bodyPlaceholder}
-                rows={6}
-                value={form.body}
-              />
-            </Field>
-            <div className="flex flex-wrap justify-end gap-2">
-              {isBusy ? (
-                <Button onClick={cancel} type="button" variant="outline">
-                  <SquareIcon className="size-3 fill-current" />
-                  {t.test.stop}
+    <AppShell
+      actions={
+        <Badge className="gap-1.5" variant="warning">
+          <FlaskConicalIcon className="size-3.5" />
+          {t.test.badge}
+        </Badge>
+      }
+      active="ai-test"
+      counts={counts}
+      description={
+        <>
+          {t.test.introBefore}
+          <strong className="text-foreground">{t.test.introStrong}</strong>
+          {t.test.introAfter}
+        </>
+      }
+      title={t.common.aiTest}
+    >
+      <div className="mx-auto grid max-w-6xl items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+        <BlurFade>
+          <Card>
+            <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-2">
+              <div className="flex items-center gap-3">
+                <span className="flex size-9 items-center justify-center rounded-xl bg-brand/10 text-brand">
+                  <MailIcon className="size-4 motion-safe:animate-float" />
+                </span>
+                <CardTitle>{t.test.title}</CardTitle>
+              </div>
+              {!isSent && !isResuming ? (
+                <Button className="group/sample" onClick={fillSample} size="sm" type="button" variant="ghost">
+                  <WandSparklesIcon className="size-4 transition-transform duration-500 ease-spring-bouncy group-hover/sample:-rotate-12 group-hover/sample:scale-125" />
+                  {t.test.sample}
                 </Button>
               ) : null}
-              {isSent ? (
-                <Button
-                  disabled={isBusy}
-                  onClick={() => {
-                    if (sentDraft) writeDraft(sentDraft);
-                    window.location.assign("/s");
-                  }}
-                  type="button"
-                  variant={finished ? "default" : "outline"}
-                >
-                  <RotateCcwIcon className="size-4" />
-                  {t.test.again}
-                </Button>
+            </CardHeader>
+            <CardContent>
+              <form
+                className="flex flex-col gap-4"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void send();
+                }}
+              >
+                <Field id="test-email" label={t.test.email}>
+                  <Input
+                    className="h-10"
+                    disabled={isSent}
+                    id="test-email"
+                    onChange={(event) => update("email")(event.currentTarget.value)}
+                    placeholder="customer@example.com"
+                    type="email"
+                    value={form.email}
+                  />
+                </Field>
+                <Field id="test-subject" label={t.test.subject}>
+                  <Input
+                    className="h-10"
+                    disabled={isSent}
+                    id="test-subject"
+                    onChange={(event) => update("subject")(event.currentTarget.value)}
+                    placeholder={t.test.subjectPlaceholder}
+                    value={form.subject}
+                  />
+                </Field>
+                <Field id="test-body" label={t.test.body}>
+                  <Textarea
+                    className="min-h-40"
+                    disabled={isSent}
+                    id="test-body"
+                    onChange={(event) => update("body")(event.currentTarget.value)}
+                    placeholder={t.test.bodyPlaceholder}
+                    rows={7}
+                    value={form.body}
+                  />
+                </Field>
+                <div className="flex flex-wrap justify-end gap-2">
+                  {isBusy ? (
+                    <Button onClick={cancel} type="button" variant="outline">
+                      <SquareIcon className="size-3 fill-current" />
+                      {t.test.stop}
+                    </Button>
+                  ) : null}
+                  {isSent ? (
+                    <Button
+                      disabled={isBusy}
+                      onClick={() => {
+                        if (sentDraft) writeDraft(sentDraft);
+                        window.location.assign("/s");
+                      }}
+                      type="button"
+                      variant={finished ? "default" : "outline"}
+                    >
+                      <RotateCcwIcon className="size-4" />
+                      {t.test.again}
+                    </Button>
+                  ) : (
+                    // A light runs around the send button's edge to draw the eye.
+                    <ShimmerButton
+                      borderRadius="0.625rem"
+                      className="group/send h-10 min-w-40 gap-2 px-5 font-medium text-sm shadow-md transition-[transform,opacity] hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-50"
+                      disabled={!canSend}
+                      shimmerDuration="2.5s"
+                      type="submit"
+                    >
+                      <SendIcon className="size-4 transition-transform duration-300 group-hover/send:translate-x-0.5 group-hover/send:-translate-y-0.5" />
+                      {t.test.send}
+                    </ShimmerButton>
+                  )}
+                </div>
+              </form>
+            </CardContent>
+          </Card>
+        </BlurFade>
+
+        <BlurFade delay={0.12}>
+          <Card aria-live="polite" className="relative overflow-hidden">
+            {isBusy || isResuming ? <BorderBeam duration={5} size={160} /> : null}
+            <CardHeader className="flex flex-row items-center gap-3">
+              <span className="flex size-9 items-center justify-center rounded-xl bg-[image:var(--brand-gradient)] text-white shadow-sm">
+                <SparklesIcon className={cn("size-4", (isBusy || isResuming) && "motion-safe:animate-spin motion-safe:[animation-duration:2.5s]")} />
+              </span>
+              <div>
+                <CardTitle>{t.test.resultTitle}</CardTitle>
+                <CardDescription>
+                  {isBusy || isResuming ? <Shimmer duration={1.2}>{t.test.analyzing}</Shimmer> : t.test.stepsTitle}
+                </CardDescription>
+              </div>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-6">
+              {!isSent && !isResuming ? (
+                // Before sending: the pipeline the email will go through, with light travelling along it.
+                <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed bg-muted/20 px-4 py-6 text-center motion-safe:animate-in motion-safe:fade-in-0 motion-safe:duration-700">
+                  <FlowBeams className="w-full max-w-md" labels={t.flow} />
+                  <p className="max-w-sm text-muted-foreground text-sm">{t.test.resultEmpty}</p>
+                </div>
               ) : (
-                <Button className="h-10" disabled={!canSend} type="submit">
-                  <SendIcon className="size-4" />
-                  {t.test.send}
-                </Button>
+                <>
+                  <Timeline>
+                    <Step index={0} label={t.test.stepReceive} state={isSent ? "done" : "waiting"} />
+                    <Step index={1} label={t.test.stepEnrich} state={enrichStep} />
+                    <Step index={2} label={t.test.stepSave} state={saveStep} />
+                    <Step index={3} label={isSpam ? t.test.stepSpam : t.test.stepReply} state={replyStep} />
+                  </Timeline>
+
+                  {errorMessage ? (
+                    <Alert variant="destructive">
+                      <AlertDescription className="break-words">{errorMessage}</AlertDescription>
+                    </Alert>
+                  ) : null}
+
+                  {result ? <LeadResult fields={result.fields} lead={result.lead} /> : null}
+
+                  {replyText && !isSpam ? (
+                    <div className="motion-safe:animate-in motion-safe:fade-in-0 motion-safe:slide-in-from-bottom-2 motion-safe:duration-500">
+                      <h3 className="font-medium text-sm">
+                        {t.test.replyTitle} <span className="text-muted-foreground">{t.test.replyNote}</span>
+                      </h3>
+                      <div className="mt-2 rounded-xl border bg-muted/40 p-4 text-sm">
+                        <MessageResponse isAnimating={isBusy}>{replyText}</MessageResponse>
+                      </div>
+                    </div>
+                  ) : null}
+                </>
               )}
-            </div>
-          </form>
-        </section>
-
-        <section aria-live="polite" className="rounded-2xl border bg-card p-6 shadow-sm sm:p-8">
-          <h2 className="font-semibold text-lg tracking-tight">{t.test.resultTitle}</h2>
-
-          {!isSent && !isResuming ? (
-            <p className="mt-2 text-muted-foreground text-sm">{t.test.resultEmpty}</p>
-          ) : (
-            <>
-              {isBusy || isResuming ? (
-                <div className="mt-2 text-muted-foreground text-sm">
-                  <Shimmer duration={1.2}>{t.test.analyzing}</Shimmer>
-                </div>
-              ) : null}
-              <ol className="mt-4 flex flex-col gap-2.5">
-                <Step label={t.test.stepReceive} state={isSent ? "done" : "waiting"} />
-                <Step label={t.test.stepEnrich} state={enrichStep} />
-                <Step label={t.test.stepSave} state={saveStep} />
-                <Step label={isSpam ? t.test.stepSpam : t.test.stepReply} state={replyStep} />
-              </ol>
-
-              {errorMessage ? (
-                <p className="mt-4 flex items-start gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm">
-                  <AlertCircleIcon className="mt-0.5 size-4 shrink-0 text-destructive" />
-                  {errorMessage}
-                </p>
-              ) : null}
-
-              {result ? <LeadResult fields={result.fields} lead={result.lead} /> : null}
-
-              {replyText && !isSpam ? (
-                <div className="mt-6">
-                  <h3 className="font-medium text-sm">
-                    {t.test.replyTitle} <span className="text-muted-foreground">{t.test.replyNote}</span>
-                  </h3>
-                  <div className="mt-2 rounded-lg border bg-muted/30 p-4 text-sm">
-                    <MessageResponse isAnimating={isBusy}>{replyText}</MessageResponse>
-                  </div>
-                </div>
-              ) : null}
-            </>
-          )}
-        </section>
+            </CardContent>
+          </Card>
+        </BlurFade>
       </div>
-    </main>
+    </AppShell>
   );
 }
 
@@ -327,12 +380,11 @@ function LeadResult({ lead, fields }: { readonly lead: Lead; readonly fields: re
   ]);
 
   return (
-    <div className="mt-6 flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="relative flex flex-col gap-4 rounded-xl border bg-muted/30 p-4 motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-95 motion-safe:duration-500 motion-safe:ease-spring-smooth">
+      <ShineBorder borderWidth={1.5} duration={10} />
+      <div className="flex flex-wrap items-center gap-2 motion-safe:animate-pop motion-safe:[animation-delay:200ms]">
         {lead.status === "spam" ? (
-          <span className="rounded-full bg-red-500/15 px-2 py-0.5 font-medium text-red-700 text-xs dark:text-red-300">
-            {t.test.spam}
-          </span>
+          <Badge variant="destructive">{t.test.spam}</Badge>
         ) : (
           <ScoreBadge reason={lead.scoreReason} score={lead.score} />
         )}
@@ -340,7 +392,7 @@ function LeadResult({ lead, fields }: { readonly lead: Lead; readonly fields: re
       </div>
 
       {lead.status === "spam" ? null : (
-        <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
+        <dl className="grid grid-cols-[minmax(7rem,auto)_1fr] gap-x-4 gap-y-1.5 text-sm">
           {rows.map(([label, value]) => (
             <div className="contents" key={label}>
               <dt className="text-muted-foreground">{label}</dt>
@@ -350,46 +402,58 @@ function LeadResult({ lead, fields }: { readonly lead: Lead; readonly fields: re
         </dl>
       )}
 
-      <div className="text-sm">
-        <p className="text-muted-foreground">{t.test.intent}</p>
-        <p>{lead.intent || "—"}</p>
+      <div className="grid gap-3 text-sm sm:grid-cols-2">
+        <div>
+          <p className="text-muted-foreground text-xs">{t.test.intent}</p>
+          <p>{lead.intent || "—"}</p>
+        </div>
+        <div>
+          <p className="text-muted-foreground text-xs">{t.test.company}</p>
+          <p className="whitespace-pre-wrap">{lead.enrichedContext || "—"}</p>
+        </div>
       </div>
-      <div className="text-sm">
-        <p className="text-muted-foreground">{t.test.company}</p>
-        <p className="whitespace-pre-wrap">{lead.enrichedContext || "—"}</p>
-      </div>
-      <a className="w-fit text-sm underline underline-offset-2" href="/leads?view=test">
-        {fmt(t.test.viewInTest, { id: lead.id })}
-      </a>
+      <Button asChild className="w-fit" size="sm" variant="outline">
+        <Link href="/leads?view=test">{fmt(t.test.viewInTest, { id: lead.id })}</Link>
+      </Button>
     </div>
   );
 }
 
-function Step({ label, state }: { readonly label: string; readonly state: StepState }) {
+function Step({ index, label, state }: { readonly index: number; readonly label: string; readonly state: StepState }) {
   const { t } = useI18n();
-  const icon = {
-    waiting: <CircleIcon className="size-4 text-muted-foreground/50" />,
-    running: <Spinner className="size-4" />,
-    done: <CheckCircle2Icon className="size-4 text-emerald-600" />,
-    error: <XCircleIcon className="size-4 text-destructive" />,
-    skipped: <CircleIcon className="size-4 text-muted-foreground/50" />,
-  }[state];
+  const look = {
+    waiting: { variant: "default", icon: undefined },
+    skipped: { variant: "default", icon: undefined },
+    running: { variant: "brand", icon: <Spinner className="size-3.5" /> },
+    done: { variant: "success", icon: <CheckIcon /> },
+    error: { variant: "destructive", icon: <XIcon /> },
+  } as const;
+  const { variant, icon } = look[state];
   return (
-    <li className={cn("flex items-center gap-2.5 text-sm", state === "waiting" || state === "skipped" ? "text-muted-foreground" : "")}>
-      {icon}
-      {label}
-      {state === "skipped" ? <span className="text-xs">{t.test.skipped}</span> : null}
-      {state === "error" ? <span className="text-destructive text-xs">{t.test.stepFailed}</span> : null}
-    </li>
+    <TimelineItem
+      // Steps slide in one after another; a finished step's check (or cross) pops in.
+      className={cn(
+        "motion-safe:[animation-delay:calc(var(--i)*90ms)]",
+        (state === "done" || state === "error") && "motion-safe:[&_svg]:animate-pop",
+        (state === "waiting" || state === "skipped") && "text-muted-foreground",
+      )}
+      style={{ "--i": index } as CSSProperties}
+      current={state === "running"}
+      icon={icon}
+      title={label}
+      variant={variant}
+    >
+      {state === "skipped" ? t.test.skipped : state === "error" ? <span className="text-destructive">{t.test.stepFailed}</span> : null}
+    </TimelineItem>
   );
 }
 
-function Field({ label, children }: { readonly label: string; readonly children: React.ReactNode }) {
+function Field({ id, label, children }: { readonly id: string; readonly label: string; readonly children: React.ReactNode }) {
   return (
-    <label className="flex flex-col gap-1.5">
-      <span className="font-medium text-sm">{label}</span>
+    <div className="flex flex-col gap-1.5">
+      <Label htmlFor={id}>{label}</Label>
       {children}
-    </label>
+    </div>
   );
 }
 

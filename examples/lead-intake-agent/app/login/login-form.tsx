@@ -2,8 +2,9 @@
 
 import { AlertCircleIcon, EyeIcon, EyeOffIcon, LockIcon, MailboxIcon, UserIcon } from "lucide-react";
 import { useActionState, useState } from "react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ShimmerButton } from "@/components/ui/shimmer-button";
+import { ShineBorder } from "@/components/ui/shine-border";
 import { Spinner } from "@/components/ui/spinner";
 import { useI18n } from "@/lib/i18n/client";
 import { type LoginState, login } from "./actions";
@@ -14,12 +15,14 @@ export function LoginForm({ next }: { readonly next?: string }) {
   const { t } = useI18n();
 
   return (
-    <div className="rounded-2xl border bg-card p-8 shadow-sm">
+    <div className="relative rounded-2xl border bg-card p-8 shadow-brand/5 shadow-xl">
+      {/* A light travels slowly around the card's edge; the logo floats. */}
+      <ShineBorder borderWidth={1.5} duration={12} />
       <div className="mb-8 flex flex-col items-center text-center">
-        <div className="mb-4 flex size-12 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+        <div className="mb-4 flex size-12 items-center justify-center rounded-xl bg-[image:var(--brand-gradient)] text-white shadow-md motion-safe:animate-float">
           <MailboxIcon className="size-6" />
         </div>
-        <h1 className="font-semibold text-xl tracking-tight">Lead Intake Bot</h1>
+        <h1 className="font-heading font-semibold text-xl tracking-tight">{t.login.title}</h1>
         <p className="mt-1 text-muted-foreground text-sm">{t.login.subtitle}</p>
       </div>
 
@@ -69,8 +72,9 @@ export function LoginForm({ next }: { readonly next?: string }) {
         </label>
 
         {state.error ? (
+          // Shakes once when the username or password is wrong.
           <div
-            className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-destructive text-sm"
+            className="flex items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-destructive text-sm motion-safe:animate-[mintel-shake_0.4s_ease-in-out]"
             role="alert"
           >
             <AlertCircleIcon className="size-4 shrink-0" />
@@ -78,10 +82,16 @@ export function LoginForm({ next }: { readonly next?: string }) {
           </div>
         ) : null}
 
-        <Button className="mt-2 h-10 w-full" disabled={pending} type="submit">
+        <ShimmerButton
+          borderRadius="0.625rem"
+          className="mt-2 h-10 w-full gap-2 font-medium text-sm shadow-md disabled:pointer-events-none disabled:opacity-70"
+          disabled={pending}
+          shimmerDuration="2.5s"
+          type="submit"
+        >
           {pending ? <Spinner /> : null}
           {pending ? t.login.submitting : t.login.submit}
-        </Button>
+        </ShimmerButton>
       </form>
     </div>
   );
