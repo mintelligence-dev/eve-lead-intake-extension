@@ -11,8 +11,8 @@ import { useMountedConfig } from "../lib/shared";
 
 const config = useMountedConfig();
 
-// Thread state lives in Postgres next to the leads (see chat-state.ts).
-const state = createChatState();
+// Thread state lives in Redis, else the leads' Postgres, else memory (see chat-state.ts).
+const state = createChatState(config.redisUrl);
 
 const resend = createResendAdapter({
   fromAddress: config.email.fromAddress,

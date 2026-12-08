@@ -1,37 +1,39 @@
-import { sql } from "./db";
+import * as postgres from "./settings-postgres";
+import * as sheets from "./settings-sheets";
+import { type LeadStoreKind, leadStoreKind } from "./store-config";
 
-// Small key → JSON store for app-wide settings (table app_settings, shared with
-// the generated session secret in app-secret.ts).
+// Small key → JSON store for app-wide settings (lead fields, the generated
+// session secret), kept in the same place as the leads: Postgres table
+// app_settings, or the spreadsheet's Settings tab.
 
-async function ensureTable() {
-  await sql()`
-    CREATE TABLE IF NOT EXISTS app_settings (
-      key TEXT PRIMARY KEY,
-      value TEXT NOT NULL,
-      created_at TIMESTAMPTZ NOT NULL DEFAULT now()
-    )`;
+type SettingsStore = {
+  /** The raw text of a setting, or null when it isn't set. `fresh` skips any read cache. */
+  getSettingText(key: string, options?: { fresh?: boolean }): Promise<string | null>;
+  /** Adds the key, or replaces its value. `onlyIfMissing` keeps an existing value (first writer wins). */
+  setSettingText(key: string, value: string, options?: { onlyIfMissing?: boolean }): Promise<void>;
+  deleteSetting(key: string): Promise<void>;
+};
+
+const stores: Record<LeadStoreKind, SettingsStore> = { postgres, sheets };
+
+function store(): SettingsStore {
+  return stores[leadStoreKind()];
 }
 
+export const getSettingText: SettingsStore["getSettingText"] = async (...args) => store().getSettingText(...args);
+export const setSettingText: SettingsStore["setSettingText"] = async (...args) => store().setSettingText(...args);
+export const deleteSetting: SettingsStore["deleteSetting"] = async (...args) => store().deleteSetting(...args);
+
 export async function getSetting<T>(key: string): Promise<T | null> {
-  await ensureTable();
-  const [row] = await sql()`SELECT value FROM app_settings WHERE key = ${key}`;
-  if (!row) return null;
+  const text = await getSettingText(key);
+  if (text === null) return null;
   try {
-    return JSON.parse(String(row.value)) as T;
+    return JSON.parse(text) as T;
   } catch {
     return null;
   }
 }
 
 export async function setSetting(key: string, value: unknown): Promise<void> {
-  await ensureTable();
-  const json = JSON.stringify(value);
-  await sql()`
-    INSERT INTO app_settings (key, value) VALUES (${key}, ${json})
-    ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value`;
-}
-
-export async function deleteSetting(key: string): Promise<void> {
-  await ensureTable();
-  await sql()`DELETE FROM app_settings WHERE key = ${key}`;
+  await setSettingText(key, JSON.stringify(value));
 }

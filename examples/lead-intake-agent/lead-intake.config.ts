@@ -1,6 +1,6 @@
 /**
  * One place for the lead extension's settings. The agent's mount (agent/extensions/lead.ts) and
- * the web pages (through lead.desk.ts) both read this, so they use the same database, secrets
+ * the web pages (through lead.desk.ts) both read this, so they use the same lead store, secrets
  * and form links. Values come from environment variables; see .env.example.
  */
 
@@ -14,9 +14,23 @@ function publicAppUrl(): string | undefined {
   return vercel ? `https://${vercel}` : undefined;
 }
 
+/**
+ * The Google Sheet for leads, used instead of Postgres: both GOOGLE_SHEET_ID and
+ * GOOGLE_SERVICE_ACCOUNT_KEY, or neither.
+ */
+function sheets() {
+  const spreadsheetId = env("GOOGLE_SHEET_ID");
+  const serviceAccountKey = env("GOOGLE_SERVICE_ACCOUNT_KEY");
+  return spreadsheetId && serviceAccountKey ? { spreadsheetId, serviceAccountKey } : undefined;
+}
+
 export const leadIntakeConfig = {
+  // Leads are kept in Postgres or in a Google Sheet: set one, not both.
   // POSTGRES_URL is what some Vercel integrations (e.g. Supabase) set.
   databaseUrl: env("DATABASE_URL") ?? env("POSTGRES_URL"),
+  sheets: sheets(),
+  // KV_URL is what the Upstash integration on Vercel sets.
+  redisUrl: env("REDIS_URL") ?? env("KV_URL"),
   sessionSecret: env("ADMIN_SESSION_SECRET"),
   email: {
     fromAddress: env("RESEND_FROM_ADDRESS") ?? "",

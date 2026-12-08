@@ -48,7 +48,7 @@ export default async function LeadsPage({
   let spamCount = 0;
   let testCount = 0;
   let error: string | undefined;
-  // Fetched together: each await is a database round trip.
+  // Fetched together: each await is a round trip to the database or Google Sheet.
   const [allFields, { locale, t }] = await Promise.all([desk.getLeadFields(), getI18n()]);
   const fields = visibleFields(allFields);
 

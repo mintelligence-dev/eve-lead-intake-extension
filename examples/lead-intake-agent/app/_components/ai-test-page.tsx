@@ -117,7 +117,8 @@ export function AiTestPage({ sessionId }: { readonly sessionId?: string }) {
   const tools = assistantMessages.flatMap((message) =>
     message.parts.filter((part): part is EveToolPart => part.type === "tool"),
   );
-  const enrichPart = tools.findLast((part) => part.name.endsWith("enrich_sender"));
+  // The company lookup: a call to the context.dev connection, such as lead__context__brand-retrieve-unified.
+  const enrichPart = tools.findLast((part) => /(?:^|__)context__(?:brand-retrieve-unified|web-search)$/.test(part.name));
   const savePart = tools.findLast((part) => part.name.endsWith("save_lead"));
   const saved =
     savePart?.state === "completed" ? (savePart.output as { id?: number; status?: string }) : undefined;
