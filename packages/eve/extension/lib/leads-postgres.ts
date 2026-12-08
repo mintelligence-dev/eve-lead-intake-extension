@@ -15,6 +15,8 @@ import type {
   Lead,
   LeadEdit,
   LeadFilters,
+  LeadsVersion,
+  LeadView,
   NewLead,
   StuckAnalysis,
 } from "./lead-types";
@@ -231,6 +233,25 @@ export async function countSpamAndTest(): Promise<{ spam: number; test: number }
     FROM leads WHERE deleted_at IS NULL`;
   const row = rows[0] as Row;
   return { spam: Number(row.spam), test: Number(row.test) };
+}
+
+/** How many leads a view has, its highest id, latest update and pending analyses, in one query. */
+export async function leadsVersion(view: LeadView): Promise<LeadsVersion> {
+  await ensureSchema();
+  const rows = await sql()`
+    SELECT count(*)::int AS total, max(id) AS max_id, max(updated_at) AS updated_at,
+           count(*) FILTER (WHERE analysis_status = 'pending')::int AS pending
+    FROM leads
+    WHERE deleted_at IS NULL
+      AND is_test = ${view === "test"}
+      AND (${view === "test"} OR (status = 'spam') = ${view === "spam"})`;
+  const row = rows[0] as Row;
+  return {
+    total: Number(row.total),
+    maxId: row.max_id === null ? null : Number(row.max_id),
+    updatedAt: row.updated_at === null ? null : new Date(row.updated_at as string).toISOString(),
+    pending: Number(row.pending),
+  };
 }
 
 /**

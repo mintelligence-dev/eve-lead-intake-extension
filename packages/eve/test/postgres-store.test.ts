@@ -127,6 +127,29 @@ describe.skipIf(!DATABASE_URL)("Postgres lead store", () => {
     expect(row!.deleted_at).not.toBeNull();
   });
 
+  it("summarises a view in one small read, for a page that polls for changes", async () => {
+    const { leads } = await load();
+    expect(await leads.leadsVersion("leads")).toEqual({ total: 0, maxId: null, updatedAt: null, pending: 0 });
+
+    const waiting = await leads.recordInboundEmail(email(1));
+    const hot = await leads.insertLead({ fromEmail: "a@a.test", subject: "CRM", body: "", enrichedContext: "", intent: "buy", analysis: { score: "hot", scoreReason: "", fields: {} } });
+    await leads.insertLead({ fromEmail: "spam@s.test", subject: "SEO", body: "", enrichedContext: "", intent: "", status: "spam" });
+    const before = await leads.leadsVersion("leads");
+    expect(before).toMatchObject({ total: 2, maxId: hot.id, pending: 1 });
+    expect(await leads.leadsVersion("spam")).toMatchObject({ total: 1, pending: 0 });
+    expect(await leads.leadsVersion("test")).toEqual({ total: 0, maxId: null, updatedAt: null, pending: 0 });
+
+    // A finished analysis moves the latest update and leaves nothing pending.
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    await leads.completeAnalysis(waiting, { enrichedContext: "", intent: "demo", status: "new", analysis: { score: "warm", scoreReason: "", fields: {} } });
+    const after = await leads.leadsVersion("leads");
+    expect(after.pending).toBe(0);
+    expect(Date.parse(after.updatedAt!)).toBeGreaterThan(Date.parse(before.updatedAt!));
+
+    await leads.softDeleteLead(hot.id);
+    expect(await leads.leadsVersion("leads")).toMatchObject({ total: 1, maxId: waiting });
+  });
+
   it("edits a lead and keeps fields that are no longer configured", async () => {
     const { leads } = await load();
     const lead = await leads.insertLead({ fromEmail: "a@a.test", subject: "s", body: "", enrichedContext: "", intent: "x", analysis: { score: "warm", scoreReason: "", fields: { oldField: "keep", company: "A" } } });

@@ -16,6 +16,7 @@ export type {
   Lead,
   LeadEdit,
   LeadFilters,
+  LeadsVersion,
   LeadView,
   NewLead,
   StuckAnalysis,
@@ -40,6 +41,12 @@ export const listLeadsPage: LeadStore["listLeadsPage"] = async (...args) => stor
 
 /** Sizes of the spam and test views. */
 export const countSpamAndTest: LeadStore["countSpamAndTest"] = async (...args) => store().countSpamAndTest(...args);
+
+/**
+ * How many leads a view has, its highest id, latest update and leads still being analysed: one
+ * small query, for a page that polls to notice new or changed leads without reading them all.
+ */
+export const leadsVersion: LeadStore["leadsVersion"] = async (...args) => store().leadsVersion(...args);
 
 /**
  * True if the reply in this email thread must not be sent because the lead is spam. Judged by
