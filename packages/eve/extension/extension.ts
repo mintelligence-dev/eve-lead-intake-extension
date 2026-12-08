@@ -42,7 +42,11 @@ export default defineExtension({
       /** Most agent replies per email thread per day, a last guard against reply loops. */
       maxFollowUpsPerDay: z.number().int().min(0).max(50).default(3),
     }),
-    /** Company lookup by the sender's email (context.dev). Leave out to skip it. */
+    /**
+     * Company lookup by the sender's email through context.dev's MCP server (the `context`
+     * connection, https://eve.dev/integrations/context), signed in with this API key.
+     * Leave out to skip it.
+     */
     enrichment: z.object({ contextApiKey: z.string().min(1) }).optional(),
     /** The customer contact form linked from the first reply. */
     form: z

@@ -22,7 +22,7 @@ const detailsSchema = z
 export default defineTool({
   description:
     "Save one lead record to the leads database. Call this exactly once per new inbound lead " +
-    "email (never for follow-ups), after `enrich_sender` has returned and you have extracted the " +
+    "email (never for follow-ups), after the context.dev company lookup has returned (or was skipped) and you have extracted the " +
     "intent. If enrichment found nothing usable, still call it with an honest note.",
   inputSchema: z.object({
     fromEmail: z.string().describe("The lead's email address (the inbound email's From address)"),
@@ -30,7 +30,7 @@ export default defineTool({
     body: z.string().describe("The inbound email's plain-text body"),
     enrichedContext: z
       .string()
-      .describe("A short summary of what `enrich_sender` returned for this sender/domain"),
+      .describe("A short summary of what the context.dev company lookup returned for this sender/domain"),
     intent: z
       .string()
       .describe("The lead's intent in a few words, e.g. 'interested in purchasing product'"),
