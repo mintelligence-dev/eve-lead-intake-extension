@@ -5,7 +5,7 @@ export default defineExtension({
   config: z.object({
     /**
      * Postgres URL for leads and settings (any provider). On serverless use the provider's pooled
-     * URL. Email thread state is kept here too unless `redisUrl` is set. Set this or `sheets`;
+     * URL. Set this or `sheets`;
      * without either, saving a lead fails.
      */
     databaseUrl: z.string().optional(),
@@ -22,11 +22,7 @@ export default defineExtension({
         serviceAccountKey: z.string().min(1),
       })
       .optional(),
-    /**
-     * Redis URL for email thread state (subjects, Message-IDs, duplicate checks, follow-up counts).
-     * Leave out to keep it in Postgres (with `databaseUrl`) or in memory (with `sheets`). Memory is
-     * fine for one long-running process, but on serverless a customer's reply can lose its thread.
-     */
+    /** No longer used: email thread state lives in the eve session. Still accepted so existing mounts parse. */
     redisUrl: z.string().optional(),
     /**
      * Signs admin login cookies and, unless `form.secret` is set, customer form links. Leave out to

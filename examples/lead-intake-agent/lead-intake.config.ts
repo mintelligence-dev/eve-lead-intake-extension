@@ -29,8 +29,6 @@ export const leadIntakeConfig = {
   // POSTGRES_URL is what some Vercel integrations (e.g. Supabase) set.
   databaseUrl: env("DATABASE_URL") ?? env("POSTGRES_URL"),
   sheets: sheets(),
-  // KV_URL is what the Upstash integration on Vercel sets.
-  redisUrl: env("REDIS_URL") ?? env("KV_URL"),
   sessionSecret: env("ADMIN_SESSION_SECRET"),
   email: {
     fromAddress: env("RESEND_FROM_ADDRESS") ?? "",

@@ -40,13 +40,4 @@ describe("lead store selection", () => {
     expect(() => storeConfig.configureLeadStore({ sheets })).toThrow(/different database or spreadsheet/);
   });
 
-  it("keeps chat state in Redis, else Postgres, else memory", async () => {
-    await configure({ databaseUrl: "postgres://localhost/leads" });
-    const chatState = await import("../extension/lib/chat-state");
-    expect(chatState.chatStateStore("redis://localhost:6379")).toBe("redis");
-    expect(chatState.chatStateStore(undefined)).toBe("postgres");
-    vi.resetModules();
-    await configure({ sheets });
-    expect((await import("../extension/lib/chat-state")).chatStateStore(undefined)).toBe("memory");
-  });
 });

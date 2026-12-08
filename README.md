@@ -84,7 +84,6 @@ export default lead({
   //   spreadsheetId: process.env.GOOGLE_SHEET_ID!,               // the sheet's link or id
   //   serviceAccountKey: process.env.GOOGLE_SERVICE_ACCOUNT_KEY!, // the service account's JSON key
   // },
-  // redisUrl: process.env.REDIS_URL,                             // email thread state; needed on serverless with a sheet
   email: { fromAddress: "leads@mail.example.com", replyTo: "inbox@example.com" },
   enrichment: { contextApiKey: process.env.CONTEXT_API_KEY! }, // leave out to skip company lookup
   form: { baseUrl: "https://leads.example.com" },               // leave out to send no form link
@@ -120,18 +119,17 @@ The button installs **your own copy**, with your own database, email and login.
 
 ### With a Google Sheet
 
-[![Deploy with Vercel: Google Sheet](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension&root-directory=examples%2Flead-intake-agent&project-name=lead-intake-agent&repository-name=lead-intake-agent&env=RESEND_API_KEY%2CRESEND_FROM_ADDRESS%2CADMIN_USERNAME%2CADMIN_PASSWORD%2CGOOGLE_SHEET_ID%2CGOOGLE_SERVICE_ACCOUNT_KEY%2CAI_GATEWAY_API_KEY&envDescription=RESEND_API_KEY%3A%20Resend%20%3E%20API%20Keys%20%28Full%20access%29.%20RESEND_FROM_ADDRESS%3A%20onboarding%40resend.dev%20until%20your%20domain%20is%20verified.%20ADMIN_USERNAME%20%2F%20ADMIN_PASSWORD%3A%20the%20web%20login%20you%20choose.%20AI_GATEWAY_API_KEY%3A%20Vercel%20%3E%20AI%20Gateway%20%3E%20API%20Keys%2C%20with%20a%20budget.%20GOOGLE_SHEET_ID%3A%20the%20spreadsheet%27s%20link%20or%20id.%20GOOGLE_SERVICE_ACCOUNT_KEY%3A%20the%20service%20account%27s%20JSON%20key%3B%20share%20the%20sheet%20with%20its%20client_email%20as%20Editor.%20Redis%20%28Upstash%29%20is%20set%20up%20on%20this%20page.%20After%20deploying%2C%20add%20the%20Resend%20webhook%20%28see%20README%29.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension%23deploy-the-example-app&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22upstash%22%2C%22productSlug%22%3A%22upstash-kv%22%2C%22allowConnectExistingProduct%22%3Atrue%7D%5D)
+[![Deploy with Vercel: Google Sheet](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension&root-directory=examples%2Flead-intake-agent&project-name=lead-intake-agent&repository-name=lead-intake-agent&env=RESEND_API_KEY%2CRESEND_FROM_ADDRESS%2CADMIN_USERNAME%2CADMIN_PASSWORD%2CGOOGLE_SHEET_ID%2CGOOGLE_SERVICE_ACCOUNT_KEY%2CAI_GATEWAY_API_KEY&envDescription=RESEND_API_KEY%3A%20Resend%20%3E%20API%20Keys%20%28Full%20access%29.%20RESEND_FROM_ADDRESS%3A%20onboarding%40resend.dev%20until%20your%20domain%20is%20verified.%20ADMIN_USERNAME%20%2F%20ADMIN_PASSWORD%3A%20the%20web%20login%20you%20choose.%20AI_GATEWAY_API_KEY%3A%20Vercel%20%3E%20AI%20Gateway%20%3E%20API%20Keys%2C%20with%20a%20budget.%20GOOGLE_SHEET_ID%3A%20the%20spreadsheet%27s%20link%20or%20id.%20GOOGLE_SERVICE_ACCOUNT_KEY%3A%20the%20service%20account%27s%20JSON%20key%3B%20share%20the%20sheet%20with%20its%20client_email%20as%20Editor.%20After%20deploying%2C%20add%20the%20Resend%20webhook%20%28see%20README%29.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension%23deploy-the-example-app)
 
 1. [Set up Google Sheets](#set-up-google-sheets) first: you need the spreadsheet's link and a service account key.
 2. Click **Deploy with Vercel** and sign in.
-3. Under **Storage**, add **Upstash** to create a Redis database (the free plan works); it sets `REDIS_URL`, which keeps email threads together (a sheet can't). Pick the **Singapore** region.
-4. Fill in the seven values it asks for and deploy:
+3. Fill in the seven values it asks for and deploy:
    - `RESEND_API_KEY` and `RESEND_FROM_ADDRESS` ([Set up Resend](#set-up-resend))
    - `GOOGLE_SHEET_ID` and `GOOGLE_SERVICE_ACCOUNT_KEY`
    - `ADMIN_USERNAME` and `ADMIN_PASSWORD`: the login you choose
    - `AI_GATEWAY_API_KEY`: Vercel → **AI Gateway** → API Keys → Create key. Give it a budget (AI Gateway → Budgets) as the spending cap
-5. Finish the Resend steps below, add `RESEND_WEBHOOK_SECRET`, `RESEND_REPLY_TO` and `ADMIN_SESSION_SECRET`, then **Redeploy**.
-6. Send a test email to your inbound address, for example "สนใจใช้บริการสินค้า". A row appears in the **Leads** tab within seconds and fills in when the analysis is done.
+4. Finish the Resend steps below, add `RESEND_WEBHOOK_SECRET`, `RESEND_REPLY_TO` and `ADMIN_SESSION_SECRET`, then **Redeploy**.
+5. Send a test email to your inbound address, for example "สนใจใช้บริการสินค้า". A row appears in the **Leads** tab within seconds and fills in when the analysis is done.
 
 The model goes through [AI Gateway](https://vercel.com/ai-gateway) with `AI_GATEWAY_API_KEY`, the same key as the other eve extension examples. Without the key, a Vercel deployment still signs in with its OIDC token, but that has no spending limit of its own. Environment variable changes apply only after a **Redeploy**.
 
@@ -200,7 +198,6 @@ Every variable is described in [`.env.example`](examples/lead-intake-agent/.env.
 |---|---|---|
 | `DATABASE_URL` | ✓ (or a sheet) | Postgres, any provider; the pooled URL on serverless. `POSTGRES_URL` is read when it is missing. |
 | `GOOGLE_SHEET_ID`, `GOOGLE_SERVICE_ACCOUNT_KEY` | ✓ (or Postgres) | A Google Sheet for leads instead of Postgres, and the JSON key of a service account it is shared with ([Set up Google Sheets](#set-up-google-sheets)). Set these or `DATABASE_URL`, not both. |
-| `REDIS_URL` | ✓ on Vercel with a sheet | Email thread state (subjects, Message-IDs, duplicate checks). Without it, state is kept in Postgres, or with a sheet in memory, where it is lost on every cold start and a customer's reply can start a new lead. `KV_URL` is read when it is missing. |
 | `RESEND_API_KEY`, `RESEND_FROM_ADDRESS`, `RESEND_WEBHOOK_SECRET` | ✓ | Email in and out ([Set up Resend](#set-up-resend)) |
 | `RESEND_REPLY_TO` | recommended | Your inbound address |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | ✓ | Web login |
@@ -217,7 +214,7 @@ Every variable is described in [`.env.example`](examples/lead-intake-agent/.env.
 ### Costs
 
 - **Model:** one email takes about 3 model calls, roughly 10,000–12,000 input and 600 output tokens, estimated from the instruction sizes. With the default `anthropic/claude-haiku-5.5` that is about **$0.0015 per email** ($0.10 / $0.50 per 1M tokens, AI Gateway prices on 10 Nov 2026). Thai uses more tokens than English. Most Gateway models need paid credits.
-- **Services:** Vercel Hobby is fine for trying it out, but commercial use needs Pro, and Hobby runs the daily job at most once a day. Resend, context.dev, Neon and Upstash have free tiers. With Postgres no Redis is needed: thread state lives in the same database. The Google Sheets API is free within its per-minute quotas (one email takes about a dozen requests).
+- **Services:** Vercel Hobby is fine for trying it out, but commercial use needs Pro, and Hobby runs the daily job at most once a day. Resend, context.dev and Neon have free tiers. No Redis is needed with either store: email thread state lives in the eve session. The Google Sheets API is free within its per-minute quotas (one email takes about a dozen requests).
 
 ## Develop
 
@@ -258,7 +255,7 @@ examples/lead-intake-agent/     the example app
 
 ## Limits
 
-- **Resend only.** `packages/eve/extension/channels/resend.ts` relies on internals of `@resend/chat-sdk-adapter` 0.3; check it first after upgrading.
+- **Resend only.** `packages/eve/extension/channels/resend.ts` is an eve channel on Resend's API; a customer's reply joins its thread through the `References` header, which mail apps keep.
 - **Email-first.** Mounting the extension always adds the email channel. `save_lead` works from other channels, but replies and form links happen over email only.
 - **One admin account**, with no limit on failed login attempts yet.
 - **One database or spreadsheet per process** for the mount and the desk.

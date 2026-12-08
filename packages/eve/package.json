@@ -52,14 +52,12 @@
     "prepublishOnly": "eve extension build"
   },
   "dependencies": {
-    "@chat-adapter/state-memory": "^4.45.0",
-    "@chat-adapter/state-pg": "^4.45.0",
-    "@chat-adapter/state-redis": "^4.45.0",
     "@mintelligence/eve-lead-intake-core": "0.1.0",
-    "@resend/chat-sdk-adapter": "^0.3.0",
     "chat": "^4.45.0",
-    "pg": "^8.16.0",
+    "hast-util-to-html": "^9.0.7",
+    "mdast-util-to-hast": "^13.2.2",
     "postgres": "^4.2.0",
+    "resend": "^6.39.0",
     "zod": "^4.5.4"
   },
   "devDependencies": {
