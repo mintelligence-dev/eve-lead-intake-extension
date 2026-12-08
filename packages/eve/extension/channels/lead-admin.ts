@@ -32,7 +32,7 @@ export default defineChannel({
       if (!row) return Response.json({ error: "not_claimable" }, { status: 409 });
 
       await ctx
-        .to(resendChannel, { threadId: row.threadId, adapterName: "resend" })
+        .to(resendChannel, { threadId: row.threadId })
         .send(
           leadPrompt({ type: "new-lead", fromEmail: row.fromEmail, subject: row.subject, body: row.body, leadId: row.id }),
           { auth: ADMIN_AUTH },
