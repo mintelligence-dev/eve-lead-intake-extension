@@ -1,6 +1,6 @@
 # @eve-lead-intake-extension/eve
 
-An [eve](https://eve.dev) extension that reads inbound customer emails, scores and saves each lead (Hot / Warm / Cold), and replies with a short acknowledgment and a contact-form link. Each lead is a row in a Google Sheet (a service account writes it); email goes through [Resend](https://resend.com), and email thread state lives in Redis or in memory.
+An [eve](https://eve.dev) extension that reads inbound customer emails, scores and saves each lead (Hot / Warm / Cold), and replies with a short acknowledgment and a contact-form link. Leads and settings live in Postgres or, instead, in a Google Sheet (a service account writes it); email goes through [Resend](https://resend.com). Email thread state lives in Redis when set, else in Postgres, else in memory.
 
 ```bash
 npm install @eve-lead-intake-extension/eve
@@ -15,8 +15,10 @@ Needs eve 1.4 or later and Node.js 24. Source, the example app and the Thai docs
 import lead from "@eve-lead-intake-extension/eve";
 
 export default lead({
-  sheets: { spreadsheetId: process.env.GOOGLE_SHEET_ID!, serviceAccountKey: process.env.GOOGLE_SERVICE_ACCOUNT_KEY! },
-  redisUrl: process.env.REDIS_URL,
+  databaseUrl: process.env.DATABASE_URL,
+  // or, instead of Postgres, a Google Sheet (and Redis for thread state on serverless):
+  // sheets: { spreadsheetId: process.env.GOOGLE_SHEET_ID!, serviceAccountKey: process.env.GOOGLE_SERVICE_ACCOUNT_KEY! },
+  // redisUrl: process.env.REDIS_URL,
   email: { fromAddress: "leads@mail.example.com", replyTo: "inbox@example.com" },
   enrichment: { contextApiKey: process.env.CONTEXT_API_KEY! },
   form: { baseUrl: "https://leads.example.com" },
@@ -33,16 +35,17 @@ The file name is the prefix. Mounted as `lead.ts`, the agent gets:
 | Tool | `lead__save_lead` | Saves the lead: intent, score, reason and the configured fields. Completes the row the channel saved. |
 | Instructions | `1-workflow.md`, `2-lead-fields.ts` | The intake workflow, the scoring rubric, the untrusted-input rules, and the live field list. They don't set the agent's identity. |
 | Channel | `lead__lead-admin` | `POST /eve/v1/lead-admin/reanalyze/:leadId` for a signed-in admin. |
-| Schedule | `lead__daily-maintenance` | Daily at 02:00 UTC: re-runs stuck analyses. |
+| Schedule | `lead__daily-maintenance` | Daily at 02:00 UTC: re-runs stuck analyses and, when thread state is in Postgres, deletes expired thread state. |
 
 ## Settings
 
 | Setting | Default | |
 |---|---|---|
-| `sheets.spreadsheetId` | none | The spreadsheet's link or id. Tabs `Leads` and `Settings` and their column names are created on first use. Without `sheets`, saving fails. |
+| `databaseUrl` | none | Postgres URL. Tables are created on first use. Set this or `sheets`, not both; without either, saving fails. |
+| `sheets.spreadsheetId` | none | Instead of Postgres: the spreadsheet's link or id. Tabs `Leads` and `Settings` and their column names are created on first use. |
 | `sheets.serviceAccountKey` | none | The service account's JSON key (the file's text, or base64 of it). Share the spreadsheet with its `client_email` as Editor. |
-| `redisUrl` | none | Redis for email thread state. Without it, state is in memory: fine for one long-running process, but on serverless a customer's reply can lose its thread. |
-| `sessionSecret` | generated | Signs admin cookies and form links. Generated once and kept in the `Settings` tab when left out (readable by anyone who can open the sheet). |
+| `redisUrl` | none | Redis for email thread state. Without it, state is in Postgres (with `databaseUrl`) or in memory (with `sheets`): memory is fine for one long-running process, but on serverless a customer's reply can lose its thread. |
+| `sessionSecret` | generated | Signs admin cookies and form links. Generated once and kept in `app_settings` or the `Settings` tab when left out (with a sheet, readable by anyone who can open it). |
 | `email.fromAddress` | required | Sender address of replies. |
 | `email.fromName` | `"Lead Intake Bot"` | |
 | `email.replyTo` | none | Your inbound address, so customer replies come back. |
@@ -60,7 +63,7 @@ Code that runs outside the agent, like the web pages that list leads or show the
 ```ts
 import { openLeadDesk } from "@eve-lead-intake-extension/eve/desk";
 
-export const desk = openLeadDesk({ sheets, sessionSecret, form });
+export const desk = openLeadDesk({ databaseUrl, sheets, sessionSecret, form });
 
 await desk.listLeadsPage(search, { view: "leads" }, 1, 10);
 await desk.verifyFormToken(token);
@@ -71,5 +74,5 @@ Anyone who can call the desk can read and change every lead. Check your own sign
 ## Limits
 
 - Email-first: mounting the extension always adds the Resend channel.
-- One spreadsheet per process. Google Sheets has no transactions: writes are serialized per process, and every read loads the whole Leads tab (fine for thousands of rows). Don't delete or sort rows by hand; lead ids come from row positions.
+- One database or spreadsheet per process. With a Google Sheet there are no transactions: writes are serialized per process, and every read loads the whole Leads tab (fine for thousands of rows). Don't delete or sort rows by hand; lead ids come from row positions.
 - Resend only. `channels/resend.ts` relies on internals of `@resend/chat-sdk-adapter` 0.3.
