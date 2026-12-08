@@ -4,9 +4,15 @@ import { z } from "zod";
 export default defineExtension({
   config: z.object({
     /**
-     * The Google Sheet that holds leads and settings (tabs "Leads" and "Settings", created on
-     * first use). Share the spreadsheet with the service account's client_email as Editor.
-     * Without it, saving a lead fails.
+     * Postgres URL for leads and settings (any provider). On serverless use the provider's pooled
+     * URL. Email thread state is kept here too unless `redisUrl` is set. Set this or `sheets`;
+     * without either, saving a lead fails.
+     */
+    databaseUrl: z.string().optional(),
+    /**
+     * A Google Sheet for leads and settings instead of Postgres (tabs "Leads" and "Settings",
+     * created on first use). Share the spreadsheet with the service account's client_email as
+     * Editor. Set this or `databaseUrl`, not both.
      */
     sheets: z
       .object({
@@ -18,13 +24,14 @@ export default defineExtension({
       .optional(),
     /**
      * Redis URL for email thread state (subjects, Message-IDs, duplicate checks, follow-up counts).
-     * Leave out to keep it in memory: fine for one long-running process, but on serverless a
-     * customer's reply can lose its thread.
+     * Leave out to keep it in Postgres (with `databaseUrl`) or in memory (with `sheets`). Memory is
+     * fine for one long-running process, but on serverless a customer's reply can lose its thread.
      */
     redisUrl: z.string().optional(),
     /**
      * Signs admin login cookies and, unless `form.secret` is set, customer form links. Leave out to
-     * generate one on first use and keep it in the spreadsheet's Settings tab.
+     * generate one on first use and keep it in the lead store (table app_settings, or the
+     * spreadsheet's Settings tab).
      */
     sessionSecret: z.string().optional(),
     /** Inbound and outbound email through Resend. */

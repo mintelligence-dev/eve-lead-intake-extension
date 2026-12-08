@@ -1,7 +1,7 @@
 /**
  * The lead desk: read and change leads, lead fields, form links and admin sessions without an
  * agent in between. A web page uses this to list leads, edit them, show the customer form and
- * sign people in. It uses the same database and rules as the mounted extension. Server only.
+ * sign people in. It uses the same lead store and rules as the mounted extension. Server only.
  *
  * Give it the same settings as the extension's mount (one shared config module works well).
  * Anyone who can call these functions can read and change every lead: check your own sign-in

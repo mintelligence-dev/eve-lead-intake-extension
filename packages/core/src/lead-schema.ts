@@ -1,17 +1,18 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // The DEFAULT lead fields. Admins change the live list on the web page
-// /settings/fields (saved in the Settings tab); this list is what a new install
+// /settings/fields (saved in the lead store's settings); this list is what a new install
 // starts with and what "คืนค่าเริ่มต้น" restores. Everything is built from the
 // live list: what the AI extracts, the /leads table and edit dialog, the
 // customer form, the Excel export and the AI test page.
 //
-// Values are stored as JSON in the Leads tab's "fields" column, so adding or
-// removing a field needs no new column. Removing a field only hides
+// Values are stored as JSON (Postgres column leads.custom_fields, or the Google
+// Sheet's "fields" column), so adding or removing a field needs no migration
+// or new column. Removing a field only hides
 // it; data already saved under that key is kept.
 //
 // Each field:
-//   key           Stable id used in storage (the "fields" JSON). Don't change it once
-//                 leads exist (that would orphan their saved values).
+//   key           Stable id used in storage (a key of the fields JSON). Don't change it
+//                 once leads exist (that would orphan their saved values).
 //   label         Shown in the UI and as the Excel column header.
 //   labelEn       English label (optional; falls back to label).
 //   type          "text" | "phone" | "number" | "textarea" | "select"
@@ -216,7 +217,7 @@ export function cleanFieldValues(raw: Readonly<Record<string, unknown>>, fields:
   return out;
 }
 
-/** Field keys: a letter, then letters, digits or "_" (they're JSON keys in the "fields" column). */
+/** Field keys: a letter, then letters, digits or "_" (they're JSON keys in storage). */
 export const FIELD_KEY = /^[A-Za-z][A-Za-z0-9_]{0,39}$/;
 
 const ERRORS = {

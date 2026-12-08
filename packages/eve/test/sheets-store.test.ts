@@ -52,7 +52,7 @@ describe("Google Sheets lead store", () => {
     const id = await leads.recordInboundEmail(email(1));
     expect(id).toBe(1);
 
-    expect(fake.rows("Leads")[0]).toEqual(leads.LEADS_TAB.columns);
+    expect(fake.rows("Leads")[0]).toEqual((await import("../extension/lib/leads-sheets")).LEADS_TAB.columns);
     const [row] = fake.records("Leads");
     expect(row).toMatchObject({
       id: 1,
