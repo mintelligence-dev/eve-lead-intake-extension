@@ -4,7 +4,7 @@ Read inbound customer emails, score and save each lead (Hot / Warm / Cold), and 
 
 [![CI](https://github.com/mintelligence-dev/eve-lead-intake-extension/actions/workflows/ci.yml/badge.svg)](https://github.com/mintelligence-dev/eve-lead-intake-extension/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![eve](https://img.shields.io/badge/eve-1.4-black)](https://eve.dev)
+[![eve](https://img.shields.io/badge/eve-1.9-black)](https://eve.dev)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 [![eve on npm](https://img.shields.io/npm/v/@mintelligence/eve-lead-intake?label=eve)](https://www.npmjs.com/package/@mintelligence/eve-lead-intake)
