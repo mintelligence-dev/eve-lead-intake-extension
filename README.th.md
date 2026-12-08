@@ -1,6 +1,6 @@
 # eve Lead Intake Extension
 
-รับอีเมลจากลูกค้า ให้คะแนนและบันทึกเป็น lead (Hot / Warm / Cold) แล้วตอบกลับอัตโนมัติพร้อมลิงก์ฟอร์มให้ลูกค้ายืนยันข้อมูลติดต่อ ทำเป็น extension สำหรับ agent ที่สร้างด้วย [eve](https://eve.dev) และมีแอปตัวอย่างที่ใช้งานได้ครบ
+รับอีเมลจากลูกค้า หาข้อมูลบริษัทผู้ส่ง ให้คะแนนแล้วบันทึกเป็น lead (Hot / Warm / Cold) หนึ่งแถวใน Google Sheet และตอบกลับอัตโนมัติพร้อมลิงก์ฟอร์มให้ลูกค้ายืนยันข้อมูลติดต่อ ทำเป็น extension สำหรับ agent ที่สร้างด้วย [eve](https://eve.dev) และมีแอปตัวอย่างที่ใช้งานได้ครบ
 
 [![CI](https://github.com/mintelligence-dev/eve-lead-intake-extension/actions/workflows/ci.yml/badge.svg)](https://github.com/mintelligence-dev/eve-lead-intake-extension/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
@@ -16,9 +16,9 @@
 
 <sub>ข้อมูลในภาพเป็นข้อมูลสมมติ</sub>
 
-deploy แอปตัวอย่างเป็นของคุณเองได้ด้วยปุ่มเดียว ปุ่มจะให้กรอก key ของ Resend อีเมลผู้ส่ง และรหัสเข้าระบบ แล้วตั้งฐานข้อมูล Postgres ให้ ([ทีละขั้น](#ติดตั้งแอปตัวอย่าง))
+deploy แอปตัวอย่างเป็นของคุณเองได้ด้วยปุ่มเดียว ปุ่มจะให้กรอก key ของ Resend อีเมลผู้ส่ง รหัสเข้าระบบ และ Google Sheet แล้วตั้ง Redis สำหรับเก็บสถานะเธรดอีเมลให้ ([ทีละขั้น](#ติดตั้งแอปตัวอย่าง))
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension&root-directory=examples%2Flead-intake-agent&project-name=lead-intake-agent&repository-name=lead-intake-agent&env=RESEND_API_KEY%2CRESEND_FROM_ADDRESS%2CADMIN_USERNAME%2CADMIN_PASSWORD&envDescription=RESEND_API_KEY%3A%20Resend%20%3E%20API%20Keys%20%28Full%20access%29.%20RESEND_FROM_ADDRESS%3A%20onboarding%40resend.dev%20until%20your%20domain%20is%20verified.%20ADMIN_USERNAME%20%2F%20ADMIN_PASSWORD%3A%20the%20web%20login%20you%20choose.%20Postgres%20%28Neon%29%20is%20set%20up%20on%20this%20page.%20After%20deploying%2C%20add%20the%20Resend%20webhook%20%28see%20README%29.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension%23set-up-resend&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%2C%22envVarPrefix%22%3A%22DATABASE%22%2C%22allowConnectExistingProduct%22%3Atrue%7D%5D)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension&root-directory=examples%2Flead-intake-agent&project-name=lead-intake-agent&repository-name=lead-intake-agent&env=RESEND_API_KEY%2CRESEND_FROM_ADDRESS%2CADMIN_USERNAME%2CADMIN_PASSWORD%2CGOOGLE_SHEET_ID%2CGOOGLE_SERVICE_ACCOUNT_KEY&envDescription=RESEND_API_KEY%3A%20Resend%20%3E%20API%20Keys%20%28Full%20access%29.%20RESEND_FROM_ADDRESS%3A%20onboarding%40resend.dev%20until%20your%20domain%20is%20verified.%20ADMIN_USERNAME%20%2F%20ADMIN_PASSWORD%3A%20the%20web%20login%20you%20choose.%20GOOGLE_SHEET_ID%3A%20the%20spreadsheet%27s%20link%20or%20id.%20GOOGLE_SERVICE_ACCOUNT_KEY%3A%20the%20service%20account%27s%20JSON%20key%3B%20share%20the%20sheet%20with%20its%20client_email%20as%20Editor.%20Redis%20%28Upstash%29%20is%20set%20up%20on%20this%20page.%20After%20deploying%2C%20add%20the%20Resend%20webhook%20%28see%20README%29.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension%23deploy-the-example-app&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22upstash%22%2C%22productSlug%22%3A%22upstash-kv%22%2C%22allowConnectExistingProduct%22%3Atrue%7D%5D)
 
 ## ใน repo นี้มีอะไร
 
@@ -33,9 +33,9 @@ deploy แอปตัวอย่างเป็นของคุณเอง�
 ```
 ลูกค้า ── อีเมล ──▶ Resend ── webhook (มีลายเซ็น) ──▶ /eve/v1/resend
                                                         │
-              ข้ามเมลอัตโนมัติและเมลซ้ำ → บันทึกลง Postgres ("กำลังวิเคราะห์")
+         ข้ามเมลอัตโนมัติและเมลซ้ำ → เพิ่มแถวใหม่ใน Google Sheet ("กำลังวิเคราะห์")
                                                         │
-          agent: enrich_sender (หาข้อมูลบริษัท) → save_lead (ข้อมูลแยกช่อง + คะแนน)
+   agent: enrich_sender (หาข้อมูลบริษัท) → save_lead (intent ข้อมูลแยกช่อง คะแนน → แถวเดิม)
                                                         │
 ลูกค้า ◀── คำตอบสั้นๆ + ลิงก์ฟอร์ม ── Resend ◀──────────┘
 ```
@@ -56,6 +56,7 @@ deploy แอปตัวอย่างเป็นของคุณเอง�
 | AI ไม่เดาข้อมูล | ทุกช่องไม่บังคับ กรอกเฉพาะที่อีเมลบอก · ข้อมูลที่ลูกค้ายืนยันแล้วไม่ถูกเขียนทับ (`completeAnalysis()`) |
 | ไม่ตอบสแปมและบอท | ตัดสินสแปมรายเธรด (`threadLeadIsSpam()`) · ตรวจเมลอัตโนมัติจาก header และผู้ส่ง (`isAutomatedEmail()`) · ตอบไม่เกิน 3 ครั้งต่อเธรดต่อวัน |
 | webhook ปลอมไม่ได้ | ตรวจลายเซ็นด้วย `RESEND_WEBHOOK_SECRET` และทิ้งเมลที่ส่งซ้ำ |
+| ข้อความในอีเมลไม่กลายเป็นสูตรใน Sheet | เขียนทุกค่าแบบ `RAW` เนื้อเมลที่ขึ้นต้นด้วย `=` จึงยังเป็นข้อความ ไม่ถูกคำนวณเป็นสูตร |
 | ลิงก์ฟอร์มลูกค้าปลอมไม่ได้ | แต่ละลิงก์เซ็น HMAC ผูกกับ lead เดียว และหมดอายุใน 14 วัน |
 
 ## เริ่มใช้: ใส่ใน agent ของคุณ
@@ -73,7 +74,11 @@ npm install @eve-lead-intake-extension/eve
 import lead from "@eve-lead-intake-extension/eve";
 
 export default lead({
-  databaseUrl: process.env.DATABASE_URL,
+  sheets: {
+    spreadsheetId: process.env.GOOGLE_SHEET_ID!,                 // ลิงก์หรือ id ของ Sheet
+    serviceAccountKey: process.env.GOOGLE_SERVICE_ACCOUNT_KEY!,  // JSON key ของ service account
+  },
+  redisUrl: process.env.REDIS_URL,                               // สถานะเธรดอีเมล ไม่ใส่ = เก็บในหน่วยความจำ
   email: { fromAddress: "leads@mail.example.com", replyTo: "inbox@example.com" },
   enrichment: { contextApiKey: process.env.CONTEXT_API_KEY! }, // ไม่ใส่ = ข้ามการหาข้อมูลบริษัท
   form: { baseUrl: "https://leads.example.com" },               // ไม่ใส่ = ไม่แนบลิงก์ฟอร์ม
@@ -89,20 +94,41 @@ agent จะได้ `lead__save_lead`, `lead__enrich_sender`, ช่องท�
 
 ## ติดตั้งแอปตัวอย่าง
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension&root-directory=examples%2Flead-intake-agent&project-name=lead-intake-agent&repository-name=lead-intake-agent&env=RESEND_API_KEY%2CRESEND_FROM_ADDRESS%2CADMIN_USERNAME%2CADMIN_PASSWORD&envDescription=RESEND_API_KEY%3A%20Resend%20%3E%20API%20Keys%20%28Full%20access%29.%20RESEND_FROM_ADDRESS%3A%20onboarding%40resend.dev%20until%20your%20domain%20is%20verified.%20ADMIN_USERNAME%20%2F%20ADMIN_PASSWORD%3A%20the%20web%20login%20you%20choose.%20Postgres%20%28Neon%29%20is%20set%20up%20on%20this%20page.%20After%20deploying%2C%20add%20the%20Resend%20webhook%20%28see%20README%29.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension%23set-up-resend&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%2C%22envVarPrefix%22%3A%22DATABASE%22%2C%22allowConnectExistingProduct%22%3Atrue%7D%5D)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension&root-directory=examples%2Flead-intake-agent&project-name=lead-intake-agent&repository-name=lead-intake-agent&env=RESEND_API_KEY%2CRESEND_FROM_ADDRESS%2CADMIN_USERNAME%2CADMIN_PASSWORD%2CGOOGLE_SHEET_ID%2CGOOGLE_SERVICE_ACCOUNT_KEY&envDescription=RESEND_API_KEY%3A%20Resend%20%3E%20API%20Keys%20%28Full%20access%29.%20RESEND_FROM_ADDRESS%3A%20onboarding%40resend.dev%20until%20your%20domain%20is%20verified.%20ADMIN_USERNAME%20%2F%20ADMIN_PASSWORD%3A%20the%20web%20login%20you%20choose.%20GOOGLE_SHEET_ID%3A%20the%20spreadsheet%27s%20link%20or%20id.%20GOOGLE_SERVICE_ACCOUNT_KEY%3A%20the%20service%20account%27s%20JSON%20key%3B%20share%20the%20sheet%20with%20its%20client_email%20as%20Editor.%20Redis%20%28Upstash%29%20is%20set%20up%20on%20this%20page.%20After%20deploying%2C%20add%20the%20Resend%20webhook%20%28see%20README%29.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension%23deploy-the-example-app&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22upstash%22%2C%22productSlug%22%3A%22upstash-kv%22%2C%22allowConnectExistingProduct%22%3Atrue%7D%5D)
 
-ปุ่มนี้ติดตั้ง**ระบบแยกของคุณเอง** ใช้ฐานข้อมูล อีเมล และรหัส login ของคุณ
+ปุ่มนี้ติดตั้ง**ระบบแยกของคุณเอง** ใช้ Google Sheet อีเมล และรหัส login ของคุณ
 
 1. กด **Deploy with Vercel** แล้ว login
-2. ในส่วน **Storage** เพิ่ม **Neon** เพื่อสร้างฐานข้อมูล Postgres (แพ็กเกจฟรีใช้ได้) เลือก region **Singapore** ให้ตรงกับเซิร์ฟเวอร์ใน `vercel.json` (`sin1`)
-3. กรอก 4 ค่าที่ถาม แล้วกด Deploy (สองค่าแรกดูที่[ตั้งค่า Resend](#ตั้งค่า-resend)):
-   - `RESEND_API_KEY`
-   - `RESEND_FROM_ADDRESS`
+2. ในส่วน **Storage** เพิ่ม **Upstash** เพื่อสร้าง Redis (แพ็กเกจฟรีใช้ได้) ระบบตั้ง `REDIS_URL` ให้เอง ใช้เก็บสถานะเธรดอีเมลให้คำตอบต่อเธรดเดิม เลือก region **Singapore** ให้ตรงกับเซิร์ฟเวอร์ใน `vercel.json` (`sin1`)
+3. กรอก 6 ค่าที่ถาม แล้วกด Deploy:
+   - `RESEND_API_KEY` และ `RESEND_FROM_ADDRESS` ([ตั้งค่า Resend](#ตั้งค่า-resend))
+   - `GOOGLE_SHEET_ID` และ `GOOGLE_SERVICE_ACCOUNT_KEY` ([ตั้งค่า Google Sheets](#ตั้งค่า-google-sheets))
    - `ADMIN_USERNAME` และ `ADMIN_PASSWORD`: รหัส login ที่ตั้งเอง
 4. ทำขั้นตอน Resend ด้านล่างให้ครบ ใส่ `RESEND_WEBHOOK_SECRET` และ `RESEND_REPLY_TO` แล้วกด **Redeploy**
-5. ส่งอีเมลทดสอบไปที่ที่อยู่รับเมล หรือลอง AI ได้ทันทีที่หน้า**ทดสอบ AI** (`/s`) ซึ่งไม่ส่งอีเมลจริง
+5. ส่งอีเมลทดสอบไปที่ที่อยู่รับเมล เช่น "สนใจใช้บริการสินค้า" จะเห็นแถวใหม่ในแท็บ **Leads** ภายในไม่กี่วินาที และข้อมูลเติมครบเมื่อ AI วิเคราะห์เสร็จ หรือลอง AI ได้ทันทีที่หน้า**ทดสอบ AI** (`/s`) ซึ่งไม่ส่งอีเมลจริง
 
 บน Vercel ไม่ต้องใช้ key ของ AI เพราะ deployment ยืนยันตัวตนกับ [AI Gateway](https://vercel.com/ai-gateway) ได้เอง แก้ environment variable แล้วต้อง **Redeploy** ค่าใหม่ถึงจะมีผล
+
+## ตั้งค่า Google Sheets
+
+lead และการตั้งค่าเก็บใน Google Sheet ไฟล์เดียว แอปเข้าถึงไฟล์ผ่าน **service account** (บัญชี Google สำหรับโปรแกรม):
+
+1. เข้า [Google Cloud console](https://console.cloud.google.com) เลือกหรือสร้าง project แล้วเปิด **Google Sheets API** (APIs & Services → Library)
+2. ไปที่ **IAM & Admin → Service Accounts → Create service account** ไม่ต้องให้ role ใดๆ
+3. เปิด service account นั้น → **Keys → Add key → Create new key → JSON** จะได้ไฟล์ `.json` เนื้อหาทั้งไฟล์คือ `GOOGLE_SERVICE_ACCOUNT_KEY` (เข้ารหัส base64 ก่อนก็ได้) เป็นความลับ ให้ตั้งเป็น **Sensitive** ใน Vercel
+4. สร้าง Google Sheet กด **Share** แล้วเพิ่ม `client_email` ของ service account (ดูในไฟล์ JSON ลงท้าย `….iam.gserviceaccount.com`) เป็น **Editor**
+5. คัดลอกลิงก์ของ Sheet มาใส่ `GOOGLE_SHEET_ID` (ใส่เฉพาะ id ระหว่าง `/d/` กับ `/edit` ก็ได้)
+
+ใช้ครั้งแรก แอปสร้าง 2 แท็บพร้อมชื่อคอลัมน์ในแถวที่ 1:
+
+| แท็บ | เก็บอะไร |
+|---|---|
+| **Leads** | อีเมลละหนึ่งแถว: `id`, `created_at`, `from_email`, `subject`, `body`, `enriched_context` (ข้อมูลบริษัทที่หาได้), `intent`, `score`, `score_reason`, `status`, `fields` (ข้อมูลแยกช่องเป็น JSON), `notes` ตามด้วยคอลัมน์ที่ระบบใช้เอง (`analysis_status`, `thread_id`, `deleted_at`, …) |
+| **Settings** | รายการฟิลด์จากหน้า `/settings/fields` และ secret ที่ระบบสุ่มให้เมื่อไม่ได้ตั้ง `ADMIN_SESSION_SECRET` |
+
+เปิดดู กรอง หรือทำกราฟจาก Sheet ได้ตามสะดวก และเพิ่มคอลัมน์ของตัวเองทางขวาได้ ระบบหาคอลัมน์จากชื่อ จึงสลับลำดับคอลัมน์ได้ แต่อย่าลบ ล้าง หรือ sort แถวเอง ให้ลบ lead ที่หน้า `/leads` (แถวยังอยู่ แค่เติม `deleted_at` ลบค่านี้ออกเพื่อกู้คืน) และใช้ filter view แทนการ sort เพราะเลข id ของ lead มาจากตำแหน่งแถว
+
+ตรวจการตั้งค่าจากเครื่องตัวเองได้: กรอก `.env.local` แล้วรัน `npm run build:eve` ที่โฟลเดอร์บนสุดของ repo ตามด้วย `node --env-file=.env.local scripts/check-sheet.mjs` ในโฟลเดอร์ `examples/lead-intake-agent` สคริปต์จะสร้างแท็บและบอกจำนวน lead
 
 ## ตั้งค่า Resend
 
@@ -129,7 +155,7 @@ agent จะได้ `lead__save_lead`, `lead__enrich_sender`, ช่องท�
 
 - **ภาษา:** ทุกหน้ามีปุ่ม TH / EN และใช้ภาษาของเบราว์เซอร์เป็นค่าเริ่มต้น ข้อมูลที่ AI เขียนเป็นภาษาไทย เปลี่ยนได้ด้วย `LEAD_DATA_LANGUAGE` ส่วนคำตอบใช้ภาษาของลูกค้าเสมอ
 - **หน้าตา:** [Mintel UI](https://mintel-ui.vercel.app) (สีแบรนด์ทั้งโหมดสว่างและมืด, ฟอนต์ Manrope + Rubik + IBM Plex Sans Thai) ผ่าน shadcn registry ใน `examples/lead-intake-agent/components.json` เพิ่ม component ได้ด้วย `npx shadcn@latest add @mintel/<ชื่อ>`
-- **ฟิลด์:** ค่าทั้งหมดเก็บในคอลัมน์ JSON เดียว เพิ่มหรือลบฟิลด์ได้โดยไม่ต้องแก้ตาราง ซ่อนฟิลด์แล้วข้อมูลยังอยู่ ค่าเริ่มต้นอยู่ใน [`packages/core/src/lead-schema.ts`](packages/core/src/lead-schema.ts)
+- **ฟิลด์:** ค่าทั้งหมดเก็บในคอลัมน์ `fields` เป็น JSON เพิ่มหรือลบฟิลด์ได้โดยไม่ต้องเพิ่มคอลัมน์ ซ่อนฟิลด์แล้วข้อมูลยังอยู่ ค่าเริ่มต้นอยู่ใน [`packages/core/src/lead-schema.ts`](packages/core/src/lead-schema.ts)
 
 ### Environment variables
 
@@ -137,7 +163,8 @@ agent จะได้ `lead__save_lead`, `lead__enrich_sender`, ช่องท�
 
 | ตัวแปร | จำเป็น | ใช้ทำอะไร |
 |---|---|---|
-| `DATABASE_URL` | ✓ | Postgres เจ้าไหนก็ได้ บน serverless ใช้ URL แบบ pooled ถ้าไม่มี ระบบอ่าน `POSTGRES_URL` แทน |
+| `GOOGLE_SHEET_ID`, `GOOGLE_SERVICE_ACCOUNT_KEY` | ✓ | Sheet ที่เก็บ lead และ JSON key ของ service account ที่ได้รับแชร์ Sheet ([ตั้งค่า Google Sheets](#ตั้งค่า-google-sheets)) |
+| `REDIS_URL` | ✓ บน Vercel | สถานะเธรดอีเมล (หัวเรื่อง Message-ID เช็คเมลซ้ำ) ถ้าไม่มี ระบบใช้หน่วยความจำชั่วคราวซึ่งหายทุกครั้งที่ function เริ่มใหม่ คำตอบของลูกค้าอาจกลายเป็น lead ใหม่ ถ้าไม่มีตัวนี้ ระบบอ่าน `KV_URL` แทน |
 | `RESEND_API_KEY`, `RESEND_FROM_ADDRESS`, `RESEND_WEBHOOK_SECRET` | ✓ | รับ-ส่งอีเมล ([ตั้งค่า Resend](#ตั้งค่า-resend)) |
 | `RESEND_REPLY_TO` | แนะนำ | ที่อยู่รับเมล |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | ✓ | login หน้าเว็บ |
@@ -148,13 +175,13 @@ agent จะได้ `lead__save_lead`, `lead__enrich_sender`, ช่องท�
 | `COMPANY_NAME`, `PRIVACY_POLICY_URL` | | แสดงในฟอร์มลูกค้า |
 | `PUBLIC_APP_URL` | | URL ต้นทางของลิงก์ฟอร์ม ค่าเริ่มต้นคือโดเมน production ของ Vercel |
 | `LEAD_DATA_LANGUAGE` | | ภาษาของข้อมูลที่ AI เขียน (ค่าเริ่มต้น `Thai`) |
-| `ADMIN_SESSION_SECRET`, `LEAD_FORM_SECRET` | | secret สำหรับเซ็น ถ้าไม่ตั้ง ระบบสุ่มให้และเก็บในฐานข้อมูล ถ้าเปลี่ยนค่า ทุกคนถูก logout และลิงก์ฟอร์มที่ส่งไปแล้วใช้ไม่ได้ |
+| `ADMIN_SESSION_SECRET`, `LEAD_FORM_SECRET` | แนะนำ | secret สำหรับเซ็น ถ้าไม่ตั้ง ระบบสุ่มให้และเก็บในแท็บ Settings ซึ่งใครเปิด Sheet ได้ก็เห็น ถ้าเปลี่ยนค่า ทุกคนถูก logout และลิงก์ฟอร์มที่ส่งไปแล้วใช้ไม่ได้ |
 | `SIMULATE_AI_OUTAGE` | | ใช้สาธิตเท่านั้น: `primary` หรือ `all` |
 
 ### ค่าใช้จ่าย
 
 - **AI model:** อีเมล 1 ฉบับเรียก model ประมาณ 3 ครั้ง รวมราว 10,000–12,000 input token และ 600 output token (ประเมินจากขนาดคำสั่ง) ใช้ `anthropic/claude-haiku-5.5` ที่เป็นค่าเริ่มต้น ตกประมาณ **$0.0015 ต่ออีเมล** ($0.10 / $0.50 ต่อ 1M token ราคา AI Gateway เมื่อ 10 พ.ย. 2569) ภาษาไทยใช้ token มากกว่าภาษาอังกฤษ model ส่วนใหญ่ใน Gateway ต้องเติม credits ก่อน
-- **บริการอื่น:** Vercel แพ็กเกจ Hobby ใช้ทดลองได้ แต่ใช้เชิงพาณิชย์ต้องเป็น Pro และ Hobby รันงานประจำวันได้วันละครั้ง Resend, context.dev และ Neon มีแพ็กเกจฟรี ไม่ต้องใช้ Redis เพราะสถานะเธรดเก็บใน Postgres ตัวเดียวกัน
+- **บริการอื่น:** Vercel แพ็กเกจ Hobby ใช้ทดลองได้ แต่ใช้เชิงพาณิชย์ต้องเป็น Pro และ Hobby รันงานประจำวันได้วันละครั้ง Resend, context.dev และ Upstash มีแพ็กเกจฟรี ส่วน Google Sheets API ใช้ฟรีภายในโควตาต่อนาที (อีเมล 1 ฉบับใช้ราว 12 request)
 
 ## พัฒนาต่อ
 
@@ -170,7 +197,7 @@ npm run dev          # http://localhost:3000 โหมด dev ไม่ถาม
 |---|---|
 | `npm run dev` | เปิดแอปตัวอย่าง |
 | `npm run typecheck` | ตรวจ type ของ core, extension และแอป |
-| `npm test` | เทสต์ของ `packages/core` |
+| `npm test` | เทสต์ของ `packages/core` และของส่วนเก็บข้อมูลบน Google Sheets (ทดสอบกับ Sheets API จำลอง) |
 | `npm run build` | build core, extension และแอป |
 
 ถ้าจะใช้ AI ในเครื่องโดยไม่มี key ให้ลิงก์ Vercel project จากโฟลเดอร์ `examples/lead-intake-agent` ด้วย `npx eve link` ระบบจะเขียน token ของ AI Gateway ลง `.env.local` ให้
@@ -182,7 +209,8 @@ packages/eve/extension/         ตัว extension (mount แล้วได้
   instructions/                 ขั้นตอนรับ lead เกณฑ์คะแนน กติกา และรายการฟิลด์ล่าสุด
   tools/                        enrich_sender, save_lead
   channels/                     resend (รับ-ส่งอีเมล), lead-admin (วิเคราะห์ใหม่)
-  schedules/daily-maintenance   09:00 เวลาไทย: วิเคราะห์รายการค้าง ลบสถานะเธรดที่หมดอายุ
+  schedules/daily-maintenance   09:00 เวลาไทย: วิเคราะห์รายการค้าง
+  lib/leads-db.ts, sheets.ts    แท็บ Leads และตัวเชื่อม Google Sheets (service account, เขียนแบบ RAW)
   lib/desk.ts                   openLeadDesk() สำหรับหน้าเว็บ
 examples/lead-intake-agent/     แอปตัวอย่าง
   lead-intake.config.ts         config ชุดเดียวใช้ทั้ง mount และหน้าเว็บ (อ่านจาก env)
@@ -195,8 +223,9 @@ examples/lead-intake-agent/     แอปตัวอย่าง
 - **รองรับ Resend เจ้าเดียว** `packages/eve/extension/channels/resend.ts` ใช้ฟังก์ชันภายในของ `@resend/chat-sdk-adapter` 0.3 อัปเกรดไลบรารีแล้วให้ตรวจไฟล์นี้ก่อน
 - **ตั้งต้นจากอีเมล** mount แล้วได้ช่องทางอีเมลเสมอ `save_lead` ใช้จากช่องทางอื่นได้ แต่คำตอบและลิงก์ฟอร์มส่งทางอีเมลเท่านั้น
 - **บัญชีผู้ดูแลเดียว** และยังไม่จำกัดจำนวนครั้งที่กรอกรหัสผิด
-- **ฐานข้อมูลเดียวต่อ process** สำหรับ mount และ desk
-- **เทสต์อัตโนมัติมีเฉพาะ `packages/core`** ส่วนอีเมลและฐานข้อมูลทดสอบด้วยมือ และยังไม่มีแจ้งเตือนเมื่อระบบมีปัญหา
+- **Sheet เดียวต่อ process** สำหรับ mount และ desk
+- **Google Sheets ไม่ใช่ฐานข้อมูล** ไม่มี transaction ระบบเขียนทีละรายการภายใน server instance เดียว แต่สอง instance ยังเขียนซ้อนกันได้ (เกิดยากในปริมาณเมลของทีมขาย) ทุกครั้งที่อ่านจะโหลดทั้งแท็บ Leads เหมาะกับหลักพันแถว ไม่ใช่หลักล้าน และ 1 ช่องเก็บได้ไม่เกิน 50,000 ตัวอักษร อีเมลที่ยาวกว่านั้นถูกตัด
+- **เทสต์อัตโนมัติครอบคลุม `packages/core` และส่วนเก็บข้อมูลบน Sheet** (กับ Sheets API จำลอง) ส่วนอีเมลทดสอบด้วยมือ และยังไม่มีแจ้งเตือนเมื่อระบบมีปัญหา
 
 ## ร่วมพัฒนา
 
