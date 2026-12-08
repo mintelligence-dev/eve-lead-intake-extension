@@ -48,17 +48,18 @@ export function LiveUpdates({
       if (busy || document.visibilityState !== "visible") return;
       busy = true;
       try {
-        const response = await fetch(`/leads/updates?view=${view}`, { cache: "no-store" });
+        const before = known.current;
+        const since = before.lastLeadId ?? 0;
+        const response = await fetch(`/leads/updates?view=${view}&since=${since}`, { cache: "no-store" });
         if (!response.ok) return;
         const next = (await response.json()) as LeadUpdates;
-        const before = known.current;
-        if (next.version === before.version && next.newestLead?.id === before.newestLead?.id) return;
+        if (next.version === before.version) return;
 
-        const arrived = next.newestLead && (!before.newestLead || next.newestLead.id > before.newestLead.id);
-        if (arrived && next.newestLead) {
+        // Ids only grow, so a higher one is a lead that arrived (its email date may be older).
+        if (next.newLead && next.newLead.id > since) {
           const { t: messages, showingLatest: atTop } = latest.current;
           toast.success(fmt(messages.live.newLeads, { n: Math.max(1, next.leadsTotal - before.leadsTotal) }), {
-            description: fmt(messages.live.from, { email: next.newestLead.fromEmail, subject: next.newestLead.subject }),
+            description: fmt(messages.live.from, { email: next.newLead.fromEmail, subject: next.newLead.subject }),
             action: atTop ? undefined : { label: messages.live.show, onClick: () => router.push("/leads") },
           });
         }

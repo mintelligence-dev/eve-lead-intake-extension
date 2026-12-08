@@ -156,7 +156,11 @@ export function DeleteLeadDialog({
       locale={locale}
       onConfirm={async () => {
         const result = await deleteLead(lead.id);
-        if (result.error) throw new Error(result.error);
+        if (result.error) {
+          // The dialog only says it failed; the toast says why.
+          toast.error(result.error);
+          throw new Error(result.error);
+        }
         toast.success(t.detail.deleted);
         onDeleted?.();
       }}

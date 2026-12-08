@@ -65,7 +65,16 @@ function FieldValue({ field, value }: { readonly field: LeadField; readonly valu
 const pendingStatus = (lead: Lead) =>
   lead.analysisStatus === "pending" || lead.analysisStatus === "failed" ? lead.analysisStatus : null;
 
-export function LeadsTable({ leads, fields }: { readonly leads: readonly Lead[]; readonly fields: readonly LeadField[] }) {
+export function LeadsTable({
+  leads,
+  fields,
+  latestId,
+}: {
+  readonly leads: readonly Lead[];
+  readonly fields: readonly LeadField[];
+  /** The highest lead id in the view (all pages), or null when unknown: leads above the first one seen are new. */
+  readonly latestId: number | null;
+}) {
   const { locale, t } = useI18n();
   const [openId, setOpenId] = useState<number | null>(null);
   const [editId, setEditId] = useState<number | null>(null);
@@ -77,7 +86,7 @@ export function LeadsTable({ leads, fields }: { readonly leads: readonly Lead[];
   const deleting = byId(deleteId);
   const contactFields = tableFields(fields, "contact");
   const needsFields = tableFields(fields, "needs");
-  const fresh = useFreshIds(leads);
+  const fresh = useFreshIds(leads, latestId);
 
   return (
     <>
@@ -231,27 +240,26 @@ export function LeadsTable({ leads, fields }: { readonly leads: readonly Lead[];
 }
 
 /**
- * Ids of leads that appeared since the table first rendered (a live refresh brought them), for a few
- * seconds. The table gets a new key per filter and page, so changing those starts over.
+ * Ids of leads that arrived since the table first rendered (a live refresh brought them), for a few
+ * seconds. Judged by id, not by being new on this page: a deletion that pulls an older lead up from
+ * the next page doesn't make it new. The table gets a new key per filter and page, which starts over.
  */
-function useFreshIds(leads: readonly Lead[]): ReadonlySet<number> {
-  const seen = useRef<Set<number> | null>(null);
+function useFreshIds(leads: readonly Lead[], latestId: number | null): ReadonlySet<number> {
+  // The highest id the table has shown so far.
+  const floor = useRef(latestId);
   const clearTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const [fresh, setFresh] = useState<ReadonlySet<number>>(() => new Set());
 
   useEffect(() => {
-    if (seen.current === null) {
-      seen.current = new Set(leads.map((lead) => lead.id));
-      return;
-    }
-    const known = seen.current;
-    const added = leads.filter((lead) => !known.has(lead.id)).map((lead) => lead.id);
-    for (const lead of leads) known.add(lead.id);
+    const before = floor.current;
+    floor.current = latestId;
+    if (before === null || latestId === null || latestId <= before) return;
+    const added = leads.filter((lead) => lead.id > before).map((lead) => lead.id);
     if (added.length === 0) return;
     setFresh(new Set(added));
     clearTimeout(clearTimer.current);
     clearTimer.current = setTimeout(() => setFresh(new Set()), 8000);
-  }, [leads]);
+  }, [leads, latestId]);
   useEffect(() => () => clearTimeout(clearTimer.current), []);
 
   return fresh;

@@ -298,12 +298,12 @@ export function AiTestPage({
                     // A light runs around the send button's edge to draw the eye.
                     <ShimmerButton
                       borderRadius="0.625rem"
-                      className="group/send h-10 min-w-40 gap-2 px-5 font-medium text-sm shadow-md transition-[transform,opacity] hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-50"
+                      className="h-10 min-w-40 gap-2 px-5 font-medium text-sm shadow-md transition-[transform,opacity] hover:-translate-y-0.5 disabled:pointer-events-none disabled:opacity-50"
                       disabled={!canSend}
                       shimmerDuration="2.5s"
                       type="submit"
                     >
-                      <SendIcon className="size-4 transition-transform duration-300 group-hover/send:translate-x-0.5 group-hover/send:-translate-y-0.5" />
+                      <SendIcon className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                       {t.test.send}
                     </ShimmerButton>
                   )}

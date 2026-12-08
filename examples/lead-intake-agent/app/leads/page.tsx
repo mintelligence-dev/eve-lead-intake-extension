@@ -60,7 +60,8 @@ export default async function LeadsPage({
       desk.listLeadsPage(search, { view: leadView, score }, page, PAGE_SIZE),
       desk.countSpamAndTest(),
       spamView ? null : Promise.all([totalFor(null), totalFor("hot"), totalFor("warm"), totalFor("cold")]),
-      leadUpdates(leadView),
+      // Only the live updates need this: without it the page still shows, just without them.
+      leadUpdates(leadView).catch(() => null),
     ]);
     ({ leads, total } = result);
     counts = spamAndTest;
@@ -236,7 +237,7 @@ export default async function LeadsPage({
             ) : (
               <>
                 {/* A new key per filter and page: rows count as new only when they arrive on the same list. */}
-              <LeadsTable fields={fields} key={`${query()}#${page}`} leads={leads} />
+              <LeadsTable fields={fields} key={`${query()}#${page}`} latestId={updates ? (updates.lastId ?? 0) : null} leads={leads} />
                 <Pager page={page} pageSize={PAGE_SIZE} query={query().toString()} total={total} />
               </>
             )}

@@ -1,4 +1,4 @@
-import type { Lead, LeadView } from "@eve-lead-intake-extension/eve/desk";
+import type { LeadView } from "@eve-lead-intake-extension/eve/desk";
 import { desk } from "@/lead.desk";
 
 /** What the leads page polls to notice changes without reloading. */
@@ -8,39 +8,34 @@ export type LeadUpdates = {
    * counts change. Equal versions mean the page shows the current data.
    */
   readonly version: string;
-  /** The newest real lead (not spam, not a test), to announce new ones. */
-  readonly newestLead: { readonly id: number; readonly fromEmail: string; readonly subject: string } | null;
+  /** The highest lead id in the view: rows above it arrived later. */
+  readonly lastId: number | null;
+  /** The highest id among real leads (not spam, not tests). Ids only grow, so a higher one is a new lead. */
+  readonly lastLeadId: number | null;
   /** How many real leads there are, to say how many arrived. */
   readonly leadsTotal: number;
+  /** The newest real lead, when it is newer than the `since` id the caller passed. */
+  readonly newLead: { readonly id: number; readonly fromEmail: string; readonly subject: string } | null;
 };
 
 /**
- * The current state of a view, small enough to poll every few seconds. Reads the whole view: the
- * Google Sheet store reads the whole tab anyway, and the leads of an inbox are a modest list.
+ * The current state of a view from a few small aggregate reads (no lead rows), cheap enough to poll.
+ * `since` is the highest real-lead id the caller already shows; a newer lead comes back as `newLead`.
  */
-export async function leadUpdates(view: LeadView): Promise<LeadUpdates> {
-  const [viewLeads, realLeads, counts] = await Promise.all([
-    desk.listLeads(undefined, { view }),
-    view === "leads" ? null : desk.listLeads(undefined, { view: "leads" }),
+export async function leadUpdates(view: LeadView, since?: number): Promise<LeadUpdates> {
+  const [inView, real, counts] = await Promise.all([
+    desk.leadsVersion(view),
+    view === "leads" ? null : desk.leadsVersion("leads"),
     desk.countSpamAndTest(),
   ]);
-  const leads = realLeads ?? viewLeads;
-  // Newest first, so the first lead is the latest one.
-  const [newest] = leads;
+  const leads = real ?? inView;
+  const arrived = since !== undefined && leads.maxId !== null && leads.maxId > since;
+  const newest = arrived && leads.maxId !== null ? await desk.getLead(leads.maxId) : null;
   return {
-    version: fingerprint(viewLeads, `${counts.spam}:${counts.test}`),
-    newestLead: newest ? { id: newest.id, fromEmail: newest.fromEmail, subject: newest.subject } : null,
-    leadsTotal: leads.length,
+    version: [inView.total, inView.maxId, inView.updatedAt, inView.pending, leads.maxId, counts.spam, counts.test].join(":"),
+    lastId: inView.maxId,
+    lastLeadId: leads.maxId,
+    leadsTotal: leads.total,
+    newLead: newest ? { id: newest.id, fromEmail: newest.fromEmail, subject: newest.subject } : null,
   };
-}
-
-/** A short hash (32-bit FNV-1a) of each lead's id, last update and analysis state. */
-function fingerprint(leads: readonly Lead[], extra: string): string {
-  let hash = 0x811c9dc5;
-  const text = `${extra}|${leads.map((lead) => `${lead.id}:${lead.updatedAt}:${lead.analysisStatus ?? ""}`).join("|")}`;
-  for (let index = 0; index < text.length; index++) {
-    hash ^= text.charCodeAt(index);
-    hash = Math.imul(hash, 0x01000193);
-  }
-  return `${leads.length}-${(hash >>> 0).toString(36)}`;
 }
