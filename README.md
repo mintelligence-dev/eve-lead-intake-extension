@@ -18,9 +18,9 @@ Read inbound customer emails, score and save each lead (Hot / Warm / Cold), and 
 
 <sub>Screenshot data is made up.</sub>
 
-Deploy your own copy of the example app. The button asks for your Resend key, sender address and admin login, and sets up the Postgres database ([step by step](#deploy-the-example-app)):
+Deploy your own copy of the example app. The button asks for your Resend key, sender address, admin login and an AI Gateway key, and sets up the Postgres database ([step by step](#deploy-the-example-app)):
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension&root-directory=examples%2Flead-intake-agent&project-name=lead-intake-agent&repository-name=lead-intake-agent&env=RESEND_API_KEY%2CRESEND_FROM_ADDRESS%2CADMIN_USERNAME%2CADMIN_PASSWORD&envDescription=RESEND_API_KEY%3A%20Resend%20%3E%20API%20Keys%20%28Full%20access%29.%20RESEND_FROM_ADDRESS%3A%20onboarding%40resend.dev%20until%20your%20domain%20is%20verified.%20ADMIN_USERNAME%20%2F%20ADMIN_PASSWORD%3A%20the%20web%20login%20you%20choose.%20Postgres%20%28Neon%29%20is%20set%20up%20on%20this%20page.%20After%20deploying%2C%20add%20the%20Resend%20webhook%20%28see%20README%29.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension%23set-up-resend&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%2C%22envVarPrefix%22%3A%22DATABASE%22%2C%22allowConnectExistingProduct%22%3Atrue%7D%5D)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension&root-directory=examples%2Flead-intake-agent&project-name=lead-intake-agent&repository-name=lead-intake-agent&env=RESEND_API_KEY%2CRESEND_FROM_ADDRESS%2CADMIN_USERNAME%2CADMIN_PASSWORD%2CAI_GATEWAY_API_KEY&envDescription=RESEND_API_KEY%3A%20Resend%20%3E%20API%20Keys%20%28Full%20access%29.%20RESEND_FROM_ADDRESS%3A%20onboarding%40resend.dev%20until%20your%20domain%20is%20verified.%20ADMIN_USERNAME%20%2F%20ADMIN_PASSWORD%3A%20the%20web%20login%20you%20choose.%20AI_GATEWAY_API_KEY%3A%20Vercel%20%3E%20AI%20Gateway%20%3E%20API%20Keys%2C%20with%20a%20budget.%20Postgres%20%28Neon%29%20is%20set%20up%20on%20this%20page.%20After%20deploying%2C%20add%20the%20Resend%20webhook%20%28see%20README%29.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension%23set-up-resend&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%2C%22envVarPrefix%22%3A%22DATABASE%22%2C%22allowConnectExistingProduct%22%3Atrue%7D%5D)
 
 ## What is in this repository
 
@@ -91,20 +91,21 @@ Needs eve 1.4 or later and Node.js 24.
 
 ## Deploy the example app
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension&root-directory=examples%2Flead-intake-agent&project-name=lead-intake-agent&repository-name=lead-intake-agent&env=RESEND_API_KEY%2CRESEND_FROM_ADDRESS%2CADMIN_USERNAME%2CADMIN_PASSWORD&envDescription=RESEND_API_KEY%3A%20Resend%20%3E%20API%20Keys%20%28Full%20access%29.%20RESEND_FROM_ADDRESS%3A%20onboarding%40resend.dev%20until%20your%20domain%20is%20verified.%20ADMIN_USERNAME%20%2F%20ADMIN_PASSWORD%3A%20the%20web%20login%20you%20choose.%20Postgres%20%28Neon%29%20is%20set%20up%20on%20this%20page.%20After%20deploying%2C%20add%20the%20Resend%20webhook%20%28see%20README%29.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension%23set-up-resend&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%2C%22envVarPrefix%22%3A%22DATABASE%22%2C%22allowConnectExistingProduct%22%3Atrue%7D%5D)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension&root-directory=examples%2Flead-intake-agent&project-name=lead-intake-agent&repository-name=lead-intake-agent&env=RESEND_API_KEY%2CRESEND_FROM_ADDRESS%2CADMIN_USERNAME%2CADMIN_PASSWORD%2CAI_GATEWAY_API_KEY&envDescription=RESEND_API_KEY%3A%20Resend%20%3E%20API%20Keys%20%28Full%20access%29.%20RESEND_FROM_ADDRESS%3A%20onboarding%40resend.dev%20until%20your%20domain%20is%20verified.%20ADMIN_USERNAME%20%2F%20ADMIN_PASSWORD%3A%20the%20web%20login%20you%20choose.%20AI_GATEWAY_API_KEY%3A%20Vercel%20%3E%20AI%20Gateway%20%3E%20API%20Keys%2C%20with%20a%20budget.%20Postgres%20%28Neon%29%20is%20set%20up%20on%20this%20page.%20After%20deploying%2C%20add%20the%20Resend%20webhook%20%28see%20README%29.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension%23set-up-resend&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%2C%22envVarPrefix%22%3A%22DATABASE%22%2C%22allowConnectExistingProduct%22%3Atrue%7D%5D)
 
 The button installs **your own copy**, with your own database, email and login.
 
 1. Click **Deploy with Vercel** and sign in.
 2. Under **Storage**, add **Neon** to create a Postgres database (the free plan works). Pick the **Singapore** region, to match the functions in `vercel.json` (`sin1`).
-3. Fill in the four values it asks for (see [Set up Resend](#set-up-resend) for the first two) and deploy:
+3. Fill in the five values it asks for (see [Set up Resend](#set-up-resend) for the first two) and deploy:
    - `RESEND_API_KEY`
    - `RESEND_FROM_ADDRESS`
    - `ADMIN_USERNAME` and `ADMIN_PASSWORD`: the login you choose
+   - `AI_GATEWAY_API_KEY`: Vercel → **AI Gateway** → API Keys → Create key. Give it a budget (AI Gateway → Budgets) as the spending cap
 4. Finish the Resend steps below, add `RESEND_WEBHOOK_SECRET` and `RESEND_REPLY_TO`, then **Redeploy**.
 5. Send a test email to your inbound address. You can also try the agent right away on the **AI test** page (`/s`); it sends no email.
 
-No AI key is needed on Vercel: the deployment signs in to the [AI Gateway](https://vercel.com/ai-gateway) by itself. Environment variable changes apply only after a **Redeploy**.
+The model goes through [AI Gateway](https://vercel.com/ai-gateway) with `AI_GATEWAY_API_KEY`, the same key as the other eve extension examples. Without the key, a Vercel deployment still signs in with its OIDC token, but that has no spending limit of its own. Environment variable changes apply only after a **Redeploy**.
 
 ## Set up Resend
 
@@ -144,7 +145,7 @@ Every variable is described in [`.env.example`](examples/lead-intake-agent/.env.
 | `RESEND_REPLY_TO` | recommended | Your inbound address |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | ✓ | Web login |
 | `CONTEXT_API_KEY` | | Company lookup by sender ([context.dev](https://context.dev)). Without it the agent works from the email alone. |
-| `AI_GATEWAY_API_KEY` | off Vercel only | AI Gateway key for running outside Vercel |
+| `AI_GATEWAY_API_KEY` | ✓ | AI Gateway key for the model; give it a budget. On Vercel the OIDC token works without it, with no spending limit of its own |
 | `AI_MODEL`, `AI_FALLBACK_MODEL` | | `provider/model` ids from the [AI Gateway catalog](https://vercel.com/ai-gateway/models). Defaults: `anthropic/claude-haiku-5.5`, falling back to `google/gemini-3.5-flash-lite`. |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | | Call Gemini directly instead of through the Gateway |
 | `COMPANY_NAME`, `PRIVACY_POLICY_URL` | | Shown on the customer form |
