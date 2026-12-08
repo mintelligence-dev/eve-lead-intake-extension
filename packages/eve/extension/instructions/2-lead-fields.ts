@@ -1,5 +1,5 @@
 import { defineDynamic, defineInstructions } from "eve/instructions";
-import { aiFields, type LeadField } from "@eve-lead-intake-extension/core";
+import { aiFields, type LeadField } from "@mintelligence/eve-lead-intake-core";
 import { getLeadFields } from "../lib/field-config";
 import { useMountedConfig } from "../lib/shared";
 

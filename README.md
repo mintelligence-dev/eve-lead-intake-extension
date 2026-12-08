@@ -7,8 +7,10 @@ Read inbound customer emails, score and save each lead (Hot / Warm / Cold), and 
 [![eve](https://img.shields.io/badge/eve-1.4-black)](https://eve.dev)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![eve on npm](https://img.shields.io/npm/v/@eve-lead-intake-extension/eve?label=eve)](https://www.npmjs.com/package/@eve-lead-intake-extension/eve)
-[![core on npm](https://img.shields.io/npm/v/@eve-lead-intake-extension/core?label=core)](https://www.npmjs.com/package/@eve-lead-intake-extension/core)
+[![eve on npm](https://img.shields.io/npm/v/@mintelligence/eve-lead-intake?label=eve)](https://www.npmjs.com/package/@mintelligence/eve-lead-intake)
+[![core on npm](https://img.shields.io/npm/v/@mintelligence/eve-lead-intake-core?label=core)](https://www.npmjs.com/package/@mintelligence/eve-lead-intake-core)
+
+> The packages were renamed: `@eve-lead-intake-extension/eve` is now `@mintelligence/eve-lead-intake`, and `@eve-lead-intake-extension/core` is now `@mintelligence/eve-lead-intake-core`. The old names are deprecated on npm; replace them in `package.json` and your imports, nothing else changes.
 
 **English** · [ภาษาไทย](README.th.md)
 
@@ -24,8 +26,8 @@ Deploy your own copy of the example app. The button asks for your Resend key, se
 
 | | What it is | How to use it |
 |---|---|---|
-| [`packages/eve`](packages/eve) | The eve extension: a Resend email channel, the `enrich_sender` and `save_lead` tools, the intake instructions, a daily job, and a `./desk` export for web pages | `npm install @eve-lead-intake-extension/eve`, then mount it ([Quick start](#quick-start-add-it-to-your-agent)) |
-| [`packages/core`](packages/core) | The rules on their own, with no framework and no dependencies: lead fields, scores, automated-email detection, signed tokens | `npm install @eve-lead-intake-extension/core` |
+| [`packages/eve`](packages/eve) | The eve extension: a Resend email channel, the `enrich_sender` and `save_lead` tools, the intake instructions, a daily job, and a `./desk` export for web pages | `npm install @mintelligence/eve-lead-intake`, then mount it ([Quick start](#quick-start-add-it-to-your-agent)) |
+| [`packages/core`](packages/core) | The rules on their own, with no framework and no dependencies: lead fields, scores, automated-email detection, signed tokens | `npm install @mintelligence/eve-lead-intake-core` |
 | [`examples/lead-intake-agent`](examples/lead-intake-agent) | A complete app built on the extension: leads table, field settings, customer form and AI test page, styled with [Mintel UI](https://mintel-ui.vercel.app) | [Deploy your own copy](#deploy-the-example-app) |
 
 ## How it works
@@ -63,14 +65,14 @@ Customer ◀── short reply + contact-form link ── Resend ◀┘
 Already have an eve agent? Install the extension:
 
 ```bash
-npm install @eve-lead-intake-extension/eve
+npm install @mintelligence/eve-lead-intake
 ```
 
 Then mount it with one file:
 
 ```ts
 // agent/extensions/lead.ts
-import lead from "@eve-lead-intake-extension/eve";
+import lead from "@mintelligence/eve-lead-intake";
 
 export default lead({
   databaseUrl: process.env.DATABASE_URL,
@@ -83,7 +85,7 @@ export default lead({
 
 Your agent gets `lead__save_lead`, `lead__enrich_sender`, the `lead__resend` channel (webhook at `/eve/v1/resend`), the re-analyze route and the daily job. The extension only describes lead intake; your agent keeps its own identity and model.
 
-Web pages and other code outside the agent use `openLeadDesk()` from `@eve-lead-intake-extension/eve/desk`, with the same settings, to read and change leads, fields, form links and admin sessions. The example app shares one config module between the mount and the desk: [`lead-intake.config.ts`](examples/lead-intake-agent/lead-intake.config.ts) and [`lead.desk.ts`](examples/lead-intake-agent/lead.desk.ts). Every setting is described in [`packages/eve`](packages/eve#settings).
+Web pages and other code outside the agent use `openLeadDesk()` from `@mintelligence/eve-lead-intake/desk`, with the same settings, to read and change leads, fields, form links and admin sessions. The example app shares one config module between the mount and the desk: [`lead-intake.config.ts`](examples/lead-intake-agent/lead-intake.config.ts) and [`lead.desk.ts`](examples/lead-intake-agent/lead.desk.ts). Every setting is described in [`packages/eve`](packages/eve#settings).
 
 Needs eve 1.4 or later and Node.js 24.
 

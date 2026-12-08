@@ -1,4 +1,4 @@
-import lead from "@eve-lead-intake-extension/eve";
+import lead from "@mintelligence/eve-lead-intake";
 
 import { leadIntakeConfig } from "../../lead-intake.config";
 
