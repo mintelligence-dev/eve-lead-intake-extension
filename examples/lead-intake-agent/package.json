@@ -48,7 +48,6 @@
     "motion": "^14.14.0",
     "nanoid": "^6.0.2",
     "next": "^16.3.0-preview.6",
-    "postgres": "^3.4.9",
     "radix-ui": "^1.4.3",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
@@ -61,7 +60,6 @@
   },
   "devDependencies": {
     "@types/node": "^26.6.1",
-    "@types/pg": "^8.23.1",
     "@types/react": "^19.2.15",
     "@types/react-dom": "^19.2.3",
     "microsandbox": "^0.8.1",

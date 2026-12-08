@@ -1,14 +1,24 @@
-// The settings the lead store needs: where the database is and how links and
-// login cookies are signed. Set once per process, either by the mounted
-// extension (from its config) or by openLeadDesk() in code that runs outside
-// the agent, such as a web page. Nothing here reads environment variables.
+// The settings the lead store needs: which Google Sheet holds the leads and how
+// links and login cookies are signed. Set once per process, either by the
+// mounted extension (from its config) or by openLeadDesk() in code that runs
+// outside the agent, such as a web page. Nothing here reads environment variables.
+
+export type SheetsConfig = {
+  /** The spreadsheet id, or its full https://docs.google.com/spreadsheets/d/<id>/… link. */
+  readonly spreadsheetId: string;
+  /**
+   * The service account's JSON key (the downloaded file's text, or that text in base64).
+   * Share the spreadsheet with the key's client_email as Editor.
+   */
+  readonly serviceAccountKey: string;
+};
 
 export type LeadStoreConfig = {
-  /** Postgres URL (any provider). Use the provider's pooled URL on serverless. */
-  readonly databaseUrl?: string | undefined;
+  /** The Google Sheet for leads and settings. Tabs "Leads" and "Settings" are created on first use. */
+  readonly sheets?: SheetsConfig | undefined;
   /**
    * Signs admin login cookies and, unless `form.secret` is set, customer form
-   * links. Leave out to generate one on first use and keep it in the database.
+   * links. Leave out to generate one on first use and keep it in the Settings tab.
    */
   readonly sessionSecret?: string | undefined;
   readonly form?: {
@@ -24,8 +34,8 @@ export type LeadStoreConfig = {
 let current: LeadStoreConfig | null = null;
 
 export function configureLeadStore(config: LeadStoreConfig): void {
-  if (current && current.databaseUrl !== config.databaseUrl) {
-    throw new Error("The lead store is already configured with a different database. Use one database per process.");
+  if (current && current.sheets?.spreadsheetId !== config.sheets?.spreadsheetId) {
+    throw new Error("The lead store is already configured with a different spreadsheet. Use one spreadsheet per process.");
   }
   current = config;
 }

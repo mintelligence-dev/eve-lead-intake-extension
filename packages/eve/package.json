@@ -1,11 +1,12 @@
 {
   "name": "@eve-lead-intake-extension/eve",
   "version": "0.1.0",
-  "description": "eve extension: read inbound customer emails, score and save each lead (Hot/Warm/Cold), and reply automatically with a contact-form link. Postgres + Resend.",
+  "description": "eve extension: read inbound customer emails, score and save each lead (Hot/Warm/Cold), and reply automatically with a contact-form link. Google Sheets + Resend.",
   "keywords": [
     "lead",
     "lead-scoring",
     "email",
+    "google-sheets",
     "resend",
     "eve",
     "agent",
@@ -51,17 +52,14 @@
   },
   "dependencies": {
     "@chat-adapter/state-memory": "^4.45.0",
-    "@chat-adapter/state-pg": "^4.45.0",
+    "@chat-adapter/state-redis": "^4.45.0",
     "@eve-lead-intake-extension/core": "0.1.0",
     "@resend/chat-sdk-adapter": "^0.3.0",
     "chat": "^4.45.0",
-    "pg": "^8.16.0",
-    "postgres": "^3.4.9",
     "zod": "^4.5.4"
   },
   "devDependencies": {
     "@types/node": "^26.6.1",
-    "@types/pg": "^8.23.1",
     "eve": "1.4.0",
     "typescript": "^7"
   },

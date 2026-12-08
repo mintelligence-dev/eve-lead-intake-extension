@@ -1,7 +1,7 @@
 import type { StateAdapter } from "chat";
 
 // Chat state (thread subjects, Message-IDs, dedupe, follow-up counts) lives in
-// a shared store (Postgres, see chat-state.ts). If that store is unreachable,
+// a shared store (Redis, see chat-state.ts). If that store is unreachable,
 // every call would fail or hang and no email could be taken in at all.
 // Instead, fall back to in-memory state: the cost is weaker dedupe/threading
 // across instances until the store is back.
