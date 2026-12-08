@@ -6,7 +6,7 @@ import {
   type LeadFieldValues,
   type LeadStatus,
   oneOf,
-} from "@eve-lead-intake-extension/core";
+} from "@mintelligence/eve-lead-intake-core";
 import { appendRow, readTable, type SheetRecord, serialized, type TabSpec, updateCells } from "./sheets";
 import type {
   AnalysisResult,

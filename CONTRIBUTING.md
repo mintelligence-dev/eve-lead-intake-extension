@@ -61,7 +61,7 @@ npm run build
 
 ## Releases
 
-Maintainers publish `@eve-lead-intake-extension/core` and `@eve-lead-intake-extension/eve` to npm, then tag the commit `v<version>` and create a GitHub Release. Versions follow [Semantic Versioning](https://semver.org); while they are below 1.0, a minor version may change behaviour. `eve` pins the exact `core` version it was tested with.
+Maintainers publish `@mintelligence/eve-lead-intake-core` and `@mintelligence/eve-lead-intake` to npm, then tag the commit `v<version>` and create a GitHub Release. Versions follow [Semantic Versioning](https://semver.org); while they are below 1.0, a minor version may change behaviour. `eve` pins the exact `core` version it was tested with.
 
 ## Conduct
 

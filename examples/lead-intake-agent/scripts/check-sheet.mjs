@@ -4,7 +4,7 @@
 //
 // Run from examples/lead-intake-agent, after `npm run build:eve` at the repository root:
 //   node --env-file=.env.local scripts/check-sheet.mjs
-import { openLeadDesk } from "@eve-lead-intake-extension/eve/desk";
+import { openLeadDesk } from "@mintelligence/eve-lead-intake/desk";
 
 const spreadsheetId = process.env.GOOGLE_SHEET_ID?.trim();
 const serviceAccountKey = process.env.GOOGLE_SERVICE_ACCOUNT_KEY?.trim();

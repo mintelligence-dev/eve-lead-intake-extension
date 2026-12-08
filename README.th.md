@@ -4,11 +4,13 @@
 
 [![CI](https://github.com/mintelligence-dev/eve-lead-intake-extension/actions/workflows/ci.yml/badge.svg)](https://github.com/mintelligence-dev/eve-lead-intake-extension/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![eve](https://img.shields.io/badge/eve-1.4-black)](https://eve.dev)
+[![eve](https://img.shields.io/badge/eve-1.9-black)](https://eve.dev)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![eve on npm](https://img.shields.io/npm/v/@eve-lead-intake-extension/eve?label=eve)](https://www.npmjs.com/package/@eve-lead-intake-extension/eve)
-[![core on npm](https://img.shields.io/npm/v/@eve-lead-intake-extension/core?label=core)](https://www.npmjs.com/package/@eve-lead-intake-extension/core)
+[![eve on npm](https://img.shields.io/npm/v/@mintelligence/eve-lead-intake?label=eve)](https://www.npmjs.com/package/@mintelligence/eve-lead-intake)
+[![core on npm](https://img.shields.io/npm/v/@mintelligence/eve-lead-intake-core?label=core)](https://www.npmjs.com/package/@mintelligence/eve-lead-intake-core)
+
+> เปลี่ยนชื่อแพ็กเกจแล้ว: `@eve-lead-intake-extension/eve` เป็น `@mintelligence/eve-lead-intake` และ `@eve-lead-intake-extension/core` เป็น `@mintelligence/eve-lead-intake-core` ชื่อเดิมถูก deprecate บน npm แล้ว เปลี่ยนชื่อใน `package.json` และ import ก็พอ ส่วนอื่นเหมือนเดิม
 
 [English](README.md) · **ภาษาไทย**
 
@@ -16,9 +18,9 @@
 
 <sub>ข้อมูลในภาพเป็นข้อมูลสมมติ</sub>
 
-deploy แอปตัวอย่างเป็นของคุณเองได้ด้วยปุ่มเดียว ปุ่มจะให้กรอก key ของ Resend อีเมลผู้ส่ง และรหัสเข้าระบบ แล้วตั้งฐานข้อมูล Postgres ให้ ([ทีละขั้น](#ติดตั้งแอปตัวอย่าง))
+deploy แอปตัวอย่างเป็นของคุณเองได้ด้วยปุ่มเดียว ปุ่มจะให้กรอก key ของ Resend อีเมลผู้ส่ง รหัสเข้าระบบ และ key ของ AI Gateway แล้วตั้งฐานข้อมูล Postgres ให้ ([ทีละขั้น](#ติดตั้งแอปตัวอย่าง))
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension&root-directory=examples%2Flead-intake-agent&project-name=lead-intake-agent&repository-name=lead-intake-agent&env=RESEND_API_KEY%2CRESEND_FROM_ADDRESS%2CADMIN_USERNAME%2CADMIN_PASSWORD&envDescription=RESEND_API_KEY%3A%20Resend%20%3E%20API%20Keys%20%28Full%20access%29.%20RESEND_FROM_ADDRESS%3A%20onboarding%40resend.dev%20until%20your%20domain%20is%20verified.%20ADMIN_USERNAME%20%2F%20ADMIN_PASSWORD%3A%20the%20web%20login%20you%20choose.%20Postgres%20%28Neon%29%20is%20set%20up%20on%20this%20page.%20After%20deploying%2C%20add%20the%20Resend%20webhook%20%28see%20README%29.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension%23set-up-resend&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%2C%22envVarPrefix%22%3A%22DATABASE%22%2C%22allowConnectExistingProduct%22%3Atrue%7D%5D)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension&root-directory=examples%2Flead-intake-agent&project-name=lead-intake-agent&repository-name=lead-intake-agent&env=RESEND_API_KEY%2CRESEND_FROM_ADDRESS%2CADMIN_USERNAME%2CADMIN_PASSWORD%2CAI_GATEWAY_API_KEY&envDescription=RESEND_API_KEY%3A%20Resend%20%3E%20API%20Keys%20%28Full%20access%29.%20RESEND_FROM_ADDRESS%3A%20onboarding%40resend.dev%20until%20your%20domain%20is%20verified.%20ADMIN_USERNAME%20%2F%20ADMIN_PASSWORD%3A%20the%20web%20login%20you%20choose.%20AI_GATEWAY_API_KEY%3A%20Vercel%20%3E%20AI%20Gateway%20%3E%20API%20Keys%2C%20with%20a%20budget.%20Postgres%20%28Neon%29%20is%20set%20up%20on%20this%20page.%20After%20deploying%2C%20add%20the%20Resend%20webhook%20%28see%20README%29.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension%23set-up-resend&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%2C%22envVarPrefix%22%3A%22DATABASE%22%2C%22allowConnectExistingProduct%22%3Atrue%7D%5D)
 
 ถ้าอยากเก็บ lead ใน Google Sheet แทน ใช้[ปุ่มสำหรับ Google Sheet](#แบบ-google-sheet)
 
@@ -26,8 +28,8 @@ deploy แอปตัวอย่างเป็นของคุณเอง�
 
 | | คืออะไร | ใช้ยังไง |
 |---|---|---|
-| [`packages/eve`](packages/eve) | ตัว eve extension: ช่องทางอีเมล Resend, tool `save_lead`, connection ของ context.dev (`connection/context`), คำสั่ง AI สำหรับรับ lead, งานประจำวัน และ `./desk` ให้หน้าเว็บใช้ | `npm install @eve-lead-intake-extension/eve` แล้ว mount ([เริ่มใช้](#เริ่มใช้-ใส่ใน-agent-ของคุณ)) |
-| [`packages/core`](packages/core) | กติกาล้วนๆ ไม่ผูก framework ไม่มี dependency: ฟิลด์ lead, คะแนน, ตรวจเมลอัตโนมัติ, token ที่เซ็นกันปลอม | `npm install @eve-lead-intake-extension/core` |
+| [`packages/eve`](packages/eve) | ตัว eve extension: ช่องทางอีเมล Resend, tool `save_lead`, connection ของ context.dev (`connection/context`), คำสั่ง AI สำหรับรับ lead, งานประจำวัน และ `./desk` ให้หน้าเว็บใช้ | `npm install @mintelligence/eve-lead-intake` แล้ว mount ([เริ่มใช้](#เริ่มใช้-ใส่ใน-agent-ของคุณ)) |
+| [`packages/core`](packages/core) | กติกาล้วนๆ ไม่ผูก framework ไม่มี dependency: ฟิลด์ lead, คะแนน, ตรวจเมลอัตโนมัติ, token ที่เซ็นกันปลอม | `npm install @mintelligence/eve-lead-intake-core` |
 | [`examples/lead-intake-agent`](examples/lead-intake-agent) | แอปเต็มที่ใช้ extension นี้: ตาราง lead, ตั้งค่าฟิลด์, ฟอร์มลูกค้า, หน้าทดสอบ AI หน้าตาใช้ [Mintel UI](https://mintel-ui.vercel.app) | [ติดตั้งของคุณเอง](#ติดตั้งแอปตัวอย่าง) |
 
 ## ทำงานยังไง
@@ -66,14 +68,14 @@ deploy แอปตัวอย่างเป็นของคุณเอง�
 มี eve agent อยู่แล้ว ติดตั้ง extension:
 
 ```bash
-npm install @eve-lead-intake-extension/eve
+npm install @mintelligence/eve-lead-intake
 ```
 
 แล้ว mount ด้วยไฟล์เดียว:
 
 ```ts
 // agent/extensions/lead.ts
-import lead from "@eve-lead-intake-extension/eve";
+import lead from "@mintelligence/eve-lead-intake";
 
 export default lead({
   databaseUrl: process.env.DATABASE_URL,                         // Postgres เจ้าไหนก็ได้
@@ -92,7 +94,7 @@ export default lead({
 
 agent จะได้ `lead__save_lead`, connection `lead__context` (MCP server ของ context.dev เปิดเฉพาะ `brand-retrieve-unified` และ `web-search`), ช่องทาง `lead__resend` (webhook ที่ `/eve/v1/resend`), route "วิเคราะห์ใหม่" และงานประจำวัน คำสั่ง AI ของ extension บอกแค่เรื่องรับ lead ตัวตนและ model ของ agent ยังเป็นของคุณ
 
-หน้าเว็บหรือโค้ดที่ไม่ได้รันใน agent ใช้ `openLeadDesk()` จาก `@eve-lead-intake-extension/eve/desk` ด้วยค่าเดียวกัน เพื่ออ่านและแก้ lead, ฟิลด์, ลิงก์ฟอร์ม และ session ผู้ดูแล แอปตัวอย่างใช้ config ไฟล์เดียวร่วมกันทั้ง mount และ desk: [`lead-intake.config.ts`](examples/lead-intake-agent/lead-intake.config.ts) และ [`lead.desk.ts`](examples/lead-intake-agent/lead.desk.ts) ดูค่าที่ตั้งได้ทั้งหมดใน [`packages/eve`](packages/eve#settings)
+หน้าเว็บหรือโค้ดที่ไม่ได้รันใน agent ใช้ `openLeadDesk()` จาก `@mintelligence/eve-lead-intake/desk` ด้วยค่าเดียวกัน เพื่ออ่านและแก้ lead, ฟิลด์, ลิงก์ฟอร์ม และ session ผู้ดูแล แอปตัวอย่างใช้ config ไฟล์เดียวร่วมกันทั้ง mount และ desk: [`lead-intake.config.ts`](examples/lead-intake-agent/lead-intake.config.ts) และ [`lead.desk.ts`](examples/lead-intake-agent/lead.desk.ts) ดูค่าที่ตั้งได้ทั้งหมดใน [`packages/eve`](packages/eve#settings)
 
 ต้องใช้ eve 1.4 ขึ้นไป และ Node.js 24
 
@@ -102,34 +104,36 @@ agent จะได้ `lead__save_lead`, connection `lead__context` (MCP server 
 
 ### แบบ Postgres
 
-[![Deploy with Vercel: Postgres](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension&root-directory=examples%2Flead-intake-agent&project-name=lead-intake-agent&repository-name=lead-intake-agent&env=RESEND_API_KEY%2CRESEND_FROM_ADDRESS%2CADMIN_USERNAME%2CADMIN_PASSWORD&envDescription=RESEND_API_KEY%3A%20Resend%20%3E%20API%20Keys%20%28Full%20access%29.%20RESEND_FROM_ADDRESS%3A%20onboarding%40resend.dev%20until%20your%20domain%20is%20verified.%20ADMIN_USERNAME%20%2F%20ADMIN_PASSWORD%3A%20the%20web%20login%20you%20choose.%20Postgres%20%28Neon%29%20is%20set%20up%20on%20this%20page.%20After%20deploying%2C%20add%20the%20Resend%20webhook%20%28see%20README%29.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension%23set-up-resend&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%2C%22envVarPrefix%22%3A%22DATABASE%22%2C%22allowConnectExistingProduct%22%3Atrue%7D%5D)
+[![Deploy with Vercel: Postgres](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension&root-directory=examples%2Flead-intake-agent&project-name=lead-intake-agent&repository-name=lead-intake-agent&env=RESEND_API_KEY%2CRESEND_FROM_ADDRESS%2CADMIN_USERNAME%2CADMIN_PASSWORD%2CAI_GATEWAY_API_KEY&envDescription=RESEND_API_KEY%3A%20Resend%20%3E%20API%20Keys%20%28Full%20access%29.%20RESEND_FROM_ADDRESS%3A%20onboarding%40resend.dev%20until%20your%20domain%20is%20verified.%20ADMIN_USERNAME%20%2F%20ADMIN_PASSWORD%3A%20the%20web%20login%20you%20choose.%20AI_GATEWAY_API_KEY%3A%20Vercel%20%3E%20AI%20Gateway%20%3E%20API%20Keys%2C%20with%20a%20budget.%20Postgres%20%28Neon%29%20is%20set%20up%20on%20this%20page.%20After%20deploying%2C%20add%20the%20Resend%20webhook%20%28see%20README%29.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension%23set-up-resend&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%2C%22envVarPrefix%22%3A%22DATABASE%22%2C%22allowConnectExistingProduct%22%3Atrue%7D%5D)
 
 ปุ่มนี้ติดตั้ง**ระบบแยกของคุณเอง** ใช้ฐานข้อมูล อีเมล และรหัส login ของคุณ
 
 1. กด **Deploy with Vercel** แล้ว login
 2. ในส่วน **Storage** เพิ่ม **Neon** เพื่อสร้างฐานข้อมูล Postgres (แพ็กเกจฟรีใช้ได้) เลือก region **Singapore** ให้ตรงกับเซิร์ฟเวอร์ใน `vercel.json` (`sin1`)
-3. กรอก 4 ค่าที่ถาม แล้วกด Deploy (สองค่าแรกดูที่[ตั้งค่า Resend](#ตั้งค่า-resend)):
+3. กรอก 5 ค่าที่ถาม แล้วกด Deploy (สองค่าแรกดูที่[ตั้งค่า Resend](#ตั้งค่า-resend)):
    - `RESEND_API_KEY`
    - `RESEND_FROM_ADDRESS`
    - `ADMIN_USERNAME` และ `ADMIN_PASSWORD`: รหัส login ที่ตั้งเอง
+   - `AI_GATEWAY_API_KEY`: Vercel → **AI Gateway** → API Keys → Create key ควรตั้งงบไว้ (AI Gateway → Budgets) เป็นเพดานค่าใช้จ่าย
 4. ทำขั้นตอน Resend ด้านล่างให้ครบ ใส่ `RESEND_WEBHOOK_SECRET` และ `RESEND_REPLY_TO` แล้วกด **Redeploy**
 5. ส่งอีเมลทดสอบไปที่ที่อยู่รับเมล หรือลอง AI ได้ทันทีที่หน้า**ทดสอบ AI** (`/s`) ซึ่งไม่ส่งอีเมลจริง
 
 ### แบบ Google Sheet
 
-[![Deploy with Vercel: Google Sheet](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension&root-directory=examples%2Flead-intake-agent&project-name=lead-intake-agent&repository-name=lead-intake-agent&env=RESEND_API_KEY%2CRESEND_FROM_ADDRESS%2CADMIN_USERNAME%2CADMIN_PASSWORD%2CGOOGLE_SHEET_ID%2CGOOGLE_SERVICE_ACCOUNT_KEY&envDescription=RESEND_API_KEY%3A%20Resend%20%3E%20API%20Keys%20%28Full%20access%29.%20RESEND_FROM_ADDRESS%3A%20onboarding%40resend.dev%20until%20your%20domain%20is%20verified.%20ADMIN_USERNAME%20%2F%20ADMIN_PASSWORD%3A%20the%20web%20login%20you%20choose.%20GOOGLE_SHEET_ID%3A%20the%20spreadsheet%27s%20link%20or%20id.%20GOOGLE_SERVICE_ACCOUNT_KEY%3A%20the%20service%20account%27s%20JSON%20key%3B%20share%20the%20sheet%20with%20its%20client_email%20as%20Editor.%20Redis%20%28Upstash%29%20is%20set%20up%20on%20this%20page.%20After%20deploying%2C%20add%20the%20Resend%20webhook%20%28see%20README%29.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension%23deploy-the-example-app&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22upstash%22%2C%22productSlug%22%3A%22upstash-kv%22%2C%22allowConnectExistingProduct%22%3Atrue%7D%5D)
+[![Deploy with Vercel: Google Sheet](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension&root-directory=examples%2Flead-intake-agent&project-name=lead-intake-agent&repository-name=lead-intake-agent&env=RESEND_API_KEY%2CRESEND_FROM_ADDRESS%2CADMIN_USERNAME%2CADMIN_PASSWORD%2CGOOGLE_SHEET_ID%2CGOOGLE_SERVICE_ACCOUNT_KEY%2CAI_GATEWAY_API_KEY&envDescription=RESEND_API_KEY%3A%20Resend%20%3E%20API%20Keys%20%28Full%20access%29.%20RESEND_FROM_ADDRESS%3A%20onboarding%40resend.dev%20until%20your%20domain%20is%20verified.%20ADMIN_USERNAME%20%2F%20ADMIN_PASSWORD%3A%20the%20web%20login%20you%20choose.%20AI_GATEWAY_API_KEY%3A%20Vercel%20%3E%20AI%20Gateway%20%3E%20API%20Keys%2C%20with%20a%20budget.%20GOOGLE_SHEET_ID%3A%20the%20spreadsheet%27s%20link%20or%20id.%20GOOGLE_SERVICE_ACCOUNT_KEY%3A%20the%20service%20account%27s%20JSON%20key%3B%20share%20the%20sheet%20with%20its%20client_email%20as%20Editor.%20Redis%20%28Upstash%29%20is%20set%20up%20on%20this%20page.%20After%20deploying%2C%20add%20the%20Resend%20webhook%20%28see%20README%29.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension%23deploy-the-example-app&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22upstash%22%2C%22productSlug%22%3A%22upstash-kv%22%2C%22allowConnectExistingProduct%22%3Atrue%7D%5D)
 
 1. [ตั้งค่า Google Sheets](#ตั้งค่า-google-sheets) ก่อน ต้องมีลิงก์ Sheet และ key ของ service account
 2. กด **Deploy with Vercel** แล้ว login
 3. ในส่วน **Storage** เพิ่ม **Upstash** เพื่อสร้าง Redis (แพ็กเกจฟรีใช้ได้) ระบบตั้ง `REDIS_URL` ให้เอง ใช้เก็บสถานะเธรดอีเมลให้คำตอบต่อเธรดเดิม (Sheet เก็บแทนไม่ได้) เลือก region **Singapore**
-4. กรอก 6 ค่าที่ถาม แล้วกด Deploy:
+4. กรอก 7 ค่าที่ถาม แล้วกด Deploy:
    - `RESEND_API_KEY` และ `RESEND_FROM_ADDRESS` ([ตั้งค่า Resend](#ตั้งค่า-resend))
    - `GOOGLE_SHEET_ID` และ `GOOGLE_SERVICE_ACCOUNT_KEY`
    - `ADMIN_USERNAME` และ `ADMIN_PASSWORD`: รหัส login ที่ตั้งเอง
+   - `AI_GATEWAY_API_KEY`: Vercel → **AI Gateway** → API Keys → Create key ควรตั้งงบไว้ (AI Gateway → Budgets) เป็นเพดานค่าใช้จ่าย
 5. ทำขั้นตอน Resend ด้านล่างให้ครบ ใส่ `RESEND_WEBHOOK_SECRET`, `RESEND_REPLY_TO` และ `ADMIN_SESSION_SECRET` แล้วกด **Redeploy**
 6. ส่งอีเมลทดสอบไปที่ที่อยู่รับเมล เช่น "สนใจใช้บริการสินค้า" จะเห็นแถวใหม่ในแท็บ **Leads** ภายในไม่กี่วินาที และข้อมูลเติมครบเมื่อ AI วิเคราะห์เสร็จ
 
-บน Vercel ไม่ต้องใช้ key ของ AI เพราะ deployment ยืนยันตัวตนกับ [AI Gateway](https://vercel.com/ai-gateway) ได้เอง แก้ environment variable แล้วต้อง **Redeploy** ค่าใหม่ถึงจะมีผล
+โมเดลเรียกผ่าน [AI Gateway](https://vercel.com/ai-gateway) ด้วย `AI_GATEWAY_API_KEY` key เดียวกับ example ของ eve extension ตัวอื่น ถ้าไม่ใส่ key บน Vercel ยังยืนยันตัวตนด้วย OIDC token ได้ แต่ไม่มีงบจำกัดของตัวเอง แก้ environment variable แล้วต้อง **Redeploy** ค่าใหม่ถึงจะมีผล
 
 ## ตั้งค่า Google Sheets
 
@@ -201,7 +205,7 @@ agent หาข้อมูลบริษัทของผู้ส่งด�
 | `RESEND_REPLY_TO` | แนะนำ | ที่อยู่รับเมล |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | ✓ | login หน้าเว็บ |
 | `CONTEXT_API_KEY` | แนะนำ | หาข้อมูลบริษัทผู้ส่งผ่าน MCP server ของ context.dev ([ตั้งค่า context.dev](#ตั้งค่า-contextdev)) ถ้าไม่ใส่ AI ใช้ข้อมูลจากอีเมลอย่างเดียว |
-| `AI_GATEWAY_API_KEY` | เฉพาะนอก Vercel | key ของ AI Gateway ตอนรันนอก Vercel |
+| `AI_GATEWAY_API_KEY` | ✓ | key ของ AI Gateway สำหรับโมเดล ควรตั้งงบไว้ บน Vercel ใช้ OIDC แทนได้ แต่ไม่มีงบจำกัดของตัวเอง |
 | `AI_MODEL`, `AI_FALLBACK_MODEL` | | ชื่อ `provider/model` จาก [AI Gateway catalog](https://vercel.com/ai-gateway/models) ค่าเริ่มต้น `anthropic/claude-haiku-5.5` สำรองด้วย `google/gemini-3.5-flash-lite` |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | | เรียก Gemini ตรงแทน AI Gateway |
 | `COMPANY_NAME`, `PRIVACY_POLICY_URL` | | แสดงในฟอร์มลูกค้า |

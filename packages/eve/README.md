@@ -1,9 +1,9 @@
-# @eve-lead-intake-extension/eve
+# @mintelligence/eve-lead-intake
 
 An [eve](https://eve.dev) extension that reads inbound customer emails, scores and saves each lead (Hot / Warm / Cold), and replies with a short acknowledgment and a contact-form link. Leads and settings live in Postgres or, instead, in a Google Sheet (a service account writes it); email goes through [Resend](https://resend.com). Email thread state lives in Redis when set, else in Postgres, else in memory.
 
 ```bash
-npm install @eve-lead-intake-extension/eve
+npm install @mintelligence/eve-lead-intake
 ```
 
 Needs eve 1.4 or later and Node.js 24. Source, the example app and the Thai docs are in the [repository](https://github.com/mintelligence-dev/eve-lead-intake-extension).
@@ -12,7 +12,7 @@ Needs eve 1.4 or later and Node.js 24. Source, the example app and the Thai docs
 
 ```ts
 // agent/extensions/lead.ts
-import lead from "@eve-lead-intake-extension/eve";
+import lead from "@mintelligence/eve-lead-intake";
 
 export default lead({
   databaseUrl: process.env.DATABASE_URL,
@@ -61,7 +61,7 @@ The file name is the prefix. Mounted as `lead.ts`, the agent gets:
 Code that runs outside the agent, like the web pages that list leads or show the customer form, uses the desk with the same settings:
 
 ```ts
-import { openLeadDesk } from "@eve-lead-intake-extension/eve/desk";
+import { openLeadDesk } from "@mintelligence/eve-lead-intake/desk";
 
 export const desk = openLeadDesk({ databaseUrl, sheets, sessionSecret, form });
 

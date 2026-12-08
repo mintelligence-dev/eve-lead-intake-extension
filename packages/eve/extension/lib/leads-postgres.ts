@@ -5,7 +5,7 @@ import {
   type LeadFieldValues,
   type LeadStatus,
   oneOf,
-} from "@eve-lead-intake-extension/core";
+} from "@mintelligence/eve-lead-intake-core";
 import { sql } from "./db";
 import type {
   AnalysisResult,
