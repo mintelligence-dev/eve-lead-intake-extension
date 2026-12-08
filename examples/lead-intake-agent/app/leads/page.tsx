@@ -15,11 +15,13 @@ import { ShineBorder } from "@/components/ui/shine-border";
 import { cn } from "@/lib/utils";
 import { fmt } from "@/lib/i18n/messages";
 import { getI18n } from "@/lib/i18n/server";
+import { leadUpdates, type LeadUpdates } from "@/lib/lead-updates";
 import { LEAD_SCORES, SCORE_LABELS, oneOf, visibleFields, type LeadScore } from "@eve-lead-intake-extension/core";
 import type { Lead, LeadView } from "@eve-lead-intake-extension/eve/desk";
 import { desk } from "@/lead.desk";
 import { SCORE_ICONS, SCORE_MOTION, SCORE_TEXT } from "./lead-badges";
 import { LeadsTable } from "./leads-table";
+import { LiveUpdates } from "./live-updates";
 import { Pager } from "./pager";
 
 export const dynamic = "force-dynamic";
@@ -43,6 +45,8 @@ export default async function LeadsPage({
   let counts = { spam: 0, test: 0 };
   // Totals per score for the stat cards, with the same search and view (not the score filter).
   let scoreTotals: Record<"all" | LeadScore, number> | null = null;
+  // What the page is rendered from, for the live updates to compare against.
+  let updates: LeadUpdates | null = null;
   let error: string | undefined;
   // Fetched together: each await is a round trip to the database or Google Sheet
   // (the Sheets store shares one read between calls made at the same time).
@@ -52,13 +56,15 @@ export default async function LeadsPage({
   try {
     const totalFor = async (value: LeadScore | null) =>
       (await desk.listLeadsPage(search, { view: leadView, score: value }, 1, 1)).total;
-    const [result, spamAndTest, totals] = await Promise.all([
+    const [result, spamAndTest, totals, current] = await Promise.all([
       desk.listLeadsPage(search, { view: leadView, score }, page, PAGE_SIZE),
       desk.countSpamAndTest(),
       spamView ? null : Promise.all([totalFor(null), totalFor("hot"), totalFor("warm"), totalFor("cold")]),
+      leadUpdates(leadView),
     ]);
     ({ leads, total } = result);
     counts = spamAndTest;
+    updates = current;
     if (totals) scoreTotals = { all: totals[0], hot: totals[1], warm: totals[2], cold: totals[3] };
   } catch (cause) {
     error = cause instanceof Error ? cause.message : "Failed to load leads.";
@@ -87,6 +93,9 @@ export default async function LeadsPage({
     <AppShell
       actions={
         <>
+          {updates ? (
+            <LiveUpdates current={updates} showingLatest={leadView === "leads" && !search && !score && page === 1} view={leadView} />
+          ) : null}
           <Button asChild size="sm" variant="outline">
             {/* Plain anchor: the route returns a file download, not a page. */}
             <a download href={exportHref}>
@@ -226,7 +235,8 @@ export default async function LeadsPage({
               />
             ) : (
               <>
-                <LeadsTable fields={fields} leads={leads} />
+                {/* A new key per filter and page: rows count as new only when they arrive on the same list. */}
+              <LeadsTable fields={fields} key={`${query()}#${page}`} leads={leads} />
                 <Pager page={page} pageSize={PAGE_SIZE} query={query().toString()} total={total} />
               </>
             )}

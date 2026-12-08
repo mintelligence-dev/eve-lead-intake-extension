@@ -30,6 +30,14 @@ const th = {
   },
   /** The pipeline diagram on the login page and the AI test page. */
   flow: { email: "อีเมลเข้า", enrich: "หาข้อมูลบริษัท", ai: "AI วิเคราะห์", save: "บันทึกลีด" },
+  /** The leads page checking for new leads by itself. */
+  live: {
+    on: "อัปเดตอัตโนมัติ",
+    hint: "เช็คลีดใหม่ทุก 30 วินาที ขณะเปิดหน้านี้อยู่",
+    newLeads: "มีลีดใหม่ {n} รายการ",
+    from: "จาก {email} · {subject}",
+    show: "ดูลีดล่าสุด",
+  },
   theme: { light: "สว่าง", dark: "มืด", system: "ตามระบบ", label: "ธีม: {name}", change: "เปลี่ยนธีม" },
   status: { new: "ใหม่", contacted: "ติดต่อแล้ว", won: "ปิดการขาย", lost: "ไม่สนใจ", spam: "สแปม" },
   login: {
@@ -306,6 +314,13 @@ const en: Messages = {
     toggle: "Collapse or expand the menu",
   },
   flow: { email: "Email in", enrich: "Company lookup", ai: "AI analysis", save: "Lead saved" },
+  live: {
+    on: "Live",
+    hint: "Checks for new leads every 30 seconds while this page is open",
+    newLeads: "New leads: {n}",
+    from: "From {email} · {subject}",
+    show: "Show latest",
+  },
   theme: { light: "Light", dark: "Dark", system: "System", label: "Theme: {name}", change: "Change theme" },
   status: { new: "New", contacted: "Contacted", won: "Won", lost: "Lost", spam: "Spam" },
   login: {

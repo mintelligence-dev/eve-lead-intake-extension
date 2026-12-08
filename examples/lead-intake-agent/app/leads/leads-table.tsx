@@ -1,7 +1,7 @@
 "use client";
 
 import { EyeIcon, MoreHorizontalIcon, PencilIcon, Trash2Icon } from "lucide-react";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -77,6 +77,7 @@ export function LeadsTable({ leads, fields }: { readonly leads: readonly Lead[];
   const deleting = byId(deleteId);
   const contactFields = tableFields(fields, "contact");
   const needsFields = tableFields(fields, "needs");
+  const fresh = useFreshIds(leads);
 
   return (
     <>
@@ -100,7 +101,11 @@ export function LeadsTable({ leads, fields }: { readonly leads: readonly Lead[];
               <TableRow
                 aria-label={`${t.leads.openDetails}: ${name}`}
                 // Rows rise in one after another; hovering lifts the avatar and lights up the subject.
-                className="group/row cursor-pointer motion-safe:animate-row-in motion-safe:[animation-delay:calc(var(--i)*55ms)]"
+                className={cn(
+                  "group/row cursor-pointer transition-colors duration-1000 motion-safe:animate-row-in motion-safe:[animation-delay:calc(var(--i)*55ms)]",
+                  // A lead that just arrived glows for a few seconds.
+                  fresh.has(lead.id) && "bg-brand/10 hover:bg-brand/15",
+                )}
                 key={lead.id}
                 onClick={() => setOpenId(lead.id)}
                 onKeyDown={(event) => {
@@ -114,9 +119,17 @@ export function LeadsTable({ leads, fields }: { readonly leads: readonly Lead[];
               >
                 <TableCell className="py-3 pl-5">
                   <div className="flex min-w-48 items-center gap-3">
-                    <Avatar className="transition-transform duration-300 ease-spring-bouncy group-hover/row:scale-110 group-hover/row:ring-2 group-hover/row:ring-brand/30">
-                      <AvatarFallback>{initials(name)}</AvatarFallback>
-                    </Avatar>
+                    <span className="relative shrink-0">
+                      <Avatar className="transition-transform duration-300 ease-spring-bouncy group-hover/row:scale-110 group-hover/row:ring-2 group-hover/row:ring-brand/30">
+                        <AvatarFallback>{initials(name)}</AvatarFallback>
+                      </Avatar>
+                      {fresh.has(lead.id) ? (
+                        <span aria-hidden className="absolute -top-0.5 -right-0.5 flex size-2.5">
+                          <span className="absolute inline-flex size-full rounded-full bg-brand opacity-75 motion-safe:animate-ping" />
+                          <span className="relative inline-flex size-2.5 rounded-full border-2 border-background bg-brand" />
+                        </span>
+                      ) : null}
+                    </span>
                     <div className="flex min-w-0 flex-col">
                       <span className="max-w-56 truncate font-medium">{name}</span>
                       {name !== lead.fromEmail ? (
@@ -215,6 +228,33 @@ export function LeadsTable({ leads, fields }: { readonly leads: readonly Lead[];
       ) : null}
     </>
   );
+}
+
+/**
+ * Ids of leads that appeared since the table first rendered (a live refresh brought them), for a few
+ * seconds. The table gets a new key per filter and page, so changing those starts over.
+ */
+function useFreshIds(leads: readonly Lead[]): ReadonlySet<number> {
+  const seen = useRef<Set<number> | null>(null);
+  const clearTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [fresh, setFresh] = useState<ReadonlySet<number>>(() => new Set());
+
+  useEffect(() => {
+    if (seen.current === null) {
+      seen.current = new Set(leads.map((lead) => lead.id));
+      return;
+    }
+    const known = seen.current;
+    const added = leads.filter((lead) => !known.has(lead.id)).map((lead) => lead.id);
+    for (const lead of leads) known.add(lead.id);
+    if (added.length === 0) return;
+    setFresh(new Set(added));
+    clearTimeout(clearTimer.current);
+    clearTimer.current = setTimeout(() => setFresh(new Set()), 8000);
+  }, [leads]);
+  useEffect(() => () => clearTimeout(clearTimer.current), []);
+
+  return fresh;
 }
 
 function LeadDetails({
