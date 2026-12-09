@@ -28,7 +28,7 @@ To keep leads in a Google Sheet instead, use [the Google Sheet button](#with-a-g
 
 | | What it is | How to use it |
 |---|---|---|
-| [`packages/eve`](packages/eve) | The eve extension: a Resend email channel, the `save_lead` tool, the context.dev connection (`connection/context`), the intake instructions, a daily job, and a `./desk` export for web pages | `npm install @mintelligence/eve-lead-intake`, then mount it ([Quick start](#quick-start-add-it-to-your-agent)) |
+| [`packages/eve`](packages/eve) | The eve extension: a Resend email channel, the `save_lead` tool, the context.dev connection (`connection/context`), the intake instructions, a daily job, and a `./desk` export for web pages | `eve add` with one command ([Quick start](#quick-start-add-it-to-your-agent)) |
 | [`packages/core`](packages/core) | The rules on their own, with no framework and no dependencies: lead fields, scores, automated-email detection, signed tokens | `npm install @mintelligence/eve-lead-intake-core` |
 | [`examples/lead-intake-agent`](examples/lead-intake-agent) | A complete app built on the extension: leads table, field settings, customer form and AI test page, styled with [Mintel UI](https://mintel-ui.vercel.app) | [Deploy your own copy](#deploy-the-example-app) |
 
@@ -65,7 +65,15 @@ Customer ◀── short reply + contact-form link ── Resend ◀┘
 
 ## Quick start: add it to your agent
 
-Already have an eve agent? Install the extension:
+Needs Node.js 24 and an eve project (`npx eve@latest init my-agent`). Add the extension with one command:
+
+```bash
+eve add https://cdn.jsdelivr.net/npm/@mintelligence/eve-lead-intake/r/lead-intake.json
+```
+
+This installs the package and writes `agent/extensions/lead.ts`. In that file, choose where leads are kept (Postgres or a Google Sheet). Then set the Resend values in your environment and point a Resend inbound webhook at `/eve/v1/resend` ([Set up Resend](#set-up-resend)).
+
+Or install it yourself:
 
 ```bash
 npm install @mintelligence/eve-lead-intake

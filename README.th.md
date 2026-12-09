@@ -28,7 +28,7 @@ deploy แอปตัวอย่างเป็นของคุณเอง�
 
 | | คืออะไร | ใช้ยังไง |
 |---|---|---|
-| [`packages/eve`](packages/eve) | ตัว eve extension: ช่องทางอีเมล Resend, tool `save_lead`, connection ของ context.dev (`connection/context`), คำสั่ง AI สำหรับรับ lead, งานประจำวัน และ `./desk` ให้หน้าเว็บใช้ | `npm install @mintelligence/eve-lead-intake` แล้ว mount ([เริ่มใช้](#เริ่มใช้-ใส่ใน-agent-ของคุณ)) |
+| [`packages/eve`](packages/eve) | ตัว eve extension: ช่องทางอีเมล Resend, tool `save_lead`, connection ของ context.dev (`connection/context`), คำสั่ง AI สำหรับรับ lead, งานประจำวัน และ `./desk` ให้หน้าเว็บใช้ | `eve add` คำสั่งเดียว ([เริ่มใช้](#เริ่มใช้-ใส่ใน-agent-ของคุณ)) |
 | [`packages/core`](packages/core) | กติกาล้วนๆ ไม่ผูก framework ไม่มี dependency: ฟิลด์ lead, คะแนน, ตรวจเมลอัตโนมัติ, token ที่เซ็นกันปลอม | `npm install @mintelligence/eve-lead-intake-core` |
 | [`examples/lead-intake-agent`](examples/lead-intake-agent) | แอปเต็มที่ใช้ extension นี้: ตาราง lead, ตั้งค่าฟิลด์, ฟอร์มลูกค้า, หน้าทดสอบ AI หน้าตาใช้ [Mintel UI](https://mintel-ui.vercel.app) | [ติดตั้งของคุณเอง](#ติดตั้งแอปตัวอย่าง) |
 
@@ -65,7 +65,15 @@ deploy แอปตัวอย่างเป็นของคุณเอง�
 
 ## เริ่มใช้: ใส่ใน agent ของคุณ
 
-มี eve agent อยู่แล้ว ติดตั้ง extension:
+ต้องใช้ Node.js 24 และโปรเจกต์ eve (`npx eve@latest init my-agent`) เพิ่ม extension ได้ด้วยคำสั่งเดียว:
+
+```bash
+eve add https://cdn.jsdelivr.net/npm/@mintelligence/eve-lead-intake/r/lead-intake.json
+```
+
+คำสั่งนี้ติดตั้งแพ็กเกจและเขียนไฟล์ `agent/extensions/lead.ts` ให้ ในไฟล์นั้นเลือกที่เก็บ lead (Postgres หรือ Google Sheet) จากนั้นตั้งค่า Resend ใน environment และชี้ inbound webhook ของ Resend มาที่ `/eve/v1/resend` ([ตั้งค่า Resend](#ตั้งค่า-resend))
+
+หรือติดตั้งเอง:
 
 ```bash
 npm install @mintelligence/eve-lead-intake
