@@ -1,6 +1,6 @@
 {
   "name": "@mintelligence/eve-lead-intake",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "eve extension: read inbound customer emails, score and save each lead (Hot/Warm/Cold), and reply automatically with a contact-form link. Postgres or Google Sheets + Resend.",
   "keywords": [
     "lead",
@@ -29,6 +29,7 @@
   },
   "files": [
     "dist",
+    "r",
     "README.md",
     "LICENSE"
   ],
@@ -47,9 +48,9 @@
     }
   },
   "scripts": {
-    "build": "eve extension build",
+    "build": "eve extension build && node scripts/build-registry.mjs",
     "typecheck": "tsc",
-    "prepublishOnly": "eve extension build"
+    "prepublishOnly": "npm run build"
   },
   "dependencies": {
     "@mintelligence/eve-lead-intake-core": "0.1.0",

@@ -2,6 +2,14 @@
 
 An [eve](https://eve.dev) extension that reads inbound customer emails, scores and saves each lead (Hot / Warm / Cold), and replies with a short acknowledgment and a contact-form link. Leads and settings live in Postgres or, instead, in a Google Sheet (a service account writes it); email goes through [Resend](https://resend.com). Email thread state lives in Redis when set, else in Postgres, else in memory.
 
+Add it to an eve agent with one command, which installs this package and writes `agent/extensions/lead.ts`, a starting mount:
+
+```bash
+eve add https://cdn.jsdelivr.net/npm/@mintelligence/eve-lead-intake/r/lead-intake.json
+```
+
+Or install it and mount it yourself:
+
 ```bash
 npm install @mintelligence/eve-lead-intake
 ```
