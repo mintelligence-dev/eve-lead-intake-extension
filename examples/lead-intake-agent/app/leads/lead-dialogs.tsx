@@ -1,8 +1,8 @@
 "use client";
 
-import { PencilIcon, Trash2Icon } from "lucide-react";
 import { useState, useTransition } from "react";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import {
   Dialog,
   DialogClose,
@@ -11,8 +11,8 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
+import { toast } from "@/components/ui/toast";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -22,21 +22,17 @@ import { LEAD_STATUSES, SCORE_LABELS, fieldLabel, optionLabel, type LeadField } 
 import type { Lead } from "@mintelligence/eve-lead-intake/desk";
 
 type Props = { readonly lead: Lead; readonly fields: readonly LeadField[] };
+type DialogProps = { readonly open: boolean; readonly onOpenChange: (open: boolean) => void };
 
-export function LeadRowActions({ lead, fields }: Props) {
-  return (
-    <div className="flex items-center justify-end gap-1">
-      <EditLeadDialog fields={fields} lead={lead} />
-      <DeleteLeadDialog lead={lead} />
-    </div>
-  );
-}
-
-function EditLeadDialog({ lead, fields }: Props) {
+/** The edit form for one lead. Controlled, so the table menu and the details panel can both open it. */
+export function EditLeadDialog({ lead, fields, open, onOpenChange }: Props & DialogProps) {
   const { locale, t } = useI18n();
-  const [open, setOpen] = useState(false);
   const [error, setError] = useState<string>();
   const [pending, startTransition] = useTransition();
+  const setOpen = (next: boolean) => {
+    if (!next) setError(undefined);
+    onOpenChange(next);
+  };
 
   const submit = (form: FormData) => {
     setError(undefined);
@@ -53,17 +49,15 @@ function EditLeadDialog({ lead, fields }: Props) {
         ),
       });
       if (result.error) setError(result.error);
-      else setOpen(false);
+      else {
+        setOpen(false);
+        toast.success(t.detail.saved);
+      }
     });
   };
 
   return (
     <Dialog onOpenChange={setOpen} open={open}>
-      <DialogTrigger asChild>
-        <Button aria-label={t.common.edit} size="icon-sm" title={t.common.edit} variant="ghost">
-          <PencilIcon className="size-4" />
-        </Button>
-      </DialogTrigger>
       <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle>{t.edit.title}</DialogTitle>
@@ -139,56 +133,41 @@ function EditLeadDialog({ lead, fields }: Props) {
   );
 }
 
-function DeleteLeadDialog({ lead }: { readonly lead: Lead }) {
-  const { t } = useI18n();
-  const [open, setOpen] = useState(false);
-  const [error, setError] = useState<string>();
-  const [pending, startTransition] = useTransition();
-
-  const confirmDelete = () => {
-    setError(undefined);
-    startTransition(async () => {
-      const result = await deleteLead(lead.id);
-      if (result.error) setError(result.error);
-      else setOpen(false);
-    });
-  };
-
+/** "Delete this lead?" A soft delete: the row stays in the store, hidden from the app and exports. */
+export function DeleteLeadDialog({
+  lead,
+  open,
+  onOpenChange,
+  onDeleted,
+}: { readonly lead: Lead; readonly onDeleted?: () => void } & DialogProps) {
+  const { locale, t } = useI18n();
   return (
-    <Dialog onOpenChange={setOpen} open={open}>
-      <DialogTrigger asChild>
-        <Button aria-label={t.common.delete} size="icon-sm" title={t.common.delete} variant="ghost">
-          <Trash2Icon className="size-4" />
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <DialogTitle>{t.edit.deleteTitle}</DialogTitle>
-          <DialogDescription className="break-all">
+    <ConfirmDialog
+      confirmLabel={t.common.delete}
+      description={
+        <>
+          <span className="block break-all font-medium text-foreground">
             {lead.fromEmail} · {lead.subject}
-          </DialogDescription>
-        </DialogHeader>
-        <p className="text-muted-foreground text-sm">
+          </span>
           {t.edit.deleteNote}
-        </p>
-        {error ? (
-          <p className="text-destructive text-sm" role="alert">
-            {error}
-          </p>
-        ) : null}
-        <DialogFooter>
-          <DialogClose asChild>
-            <Button type="button" variant="outline">
-              {t.common.cancel}
-            </Button>
-          </DialogClose>
-          <Button disabled={pending} onClick={confirmDelete} type="button" variant="destructive">
-            {pending ? <Spinner /> : null}
-            {t.common.delete}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </>
+      }
+      destructive
+      locale={locale}
+      onConfirm={async () => {
+        const result = await deleteLead(lead.id);
+        if (result.error) {
+          // The dialog only says it failed; the toast says why.
+          toast.error(result.error);
+          throw new Error(result.error);
+        }
+        toast.success(t.detail.deleted);
+        onDeleted?.();
+      }}
+      onOpenChange={onOpenChange}
+      open={open}
+      title={t.edit.deleteTitle}
+    />
   );
 }
 

@@ -15,6 +15,8 @@ import type {
   Lead,
   LeadEdit,
   LeadFilters,
+  LeadsVersion,
+  LeadView,
   NewLead,
   StuckAnalysis,
 } from "./lead-types";
@@ -287,6 +289,27 @@ const searchable = (lead: Lead) =>
   [lead.fromEmail, lead.subject, lead.body, lead.intent, lead.enrichedContext, lead.notes, JSON.stringify(lead.fields)]
     .join("\n")
     .toLowerCase();
+
+/** How many leads a view has, its highest id, latest update and pending analyses. */
+export async function leadsVersion(view: LeadView): Promise<LeadsVersion> {
+  const { leads } = await loadLeads();
+  const inView = active(leads)
+    .map((stored) => stored.lead)
+    .filter((lead) => lead.isTest === (view === "test"))
+    .filter((lead) => view === "test" || (lead.status === "spam") === (view === "spam"));
+  let maxId: number | null = null;
+  let updatedAt: string | null = null;
+  for (const lead of inView) {
+    if (maxId === null || lead.id > maxId) maxId = lead.id;
+    if (updatedAt === null || Date.parse(lead.updatedAt) > Date.parse(updatedAt)) updatedAt = lead.updatedAt;
+  }
+  return {
+    total: inView.length,
+    maxId,
+    updatedAt: updatedAt === null ? null : new Date(updatedAt).toISOString(),
+    pending: inView.filter((lead) => lead.analysisStatus === "pending").length,
+  };
+}
 
 /** Sizes of the spam and test views. */
 export async function countSpamAndTest(): Promise<{ spam: number; test: number }> {

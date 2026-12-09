@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { IBM_Plex_Sans_Thai, JetBrains_Mono, Manrope, Rubik } from "next/font/google";
 import Script from "next/script";
 import type { ReactNode } from "react";
+import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { I18nProvider } from "@/lib/i18n/client";
 import { getI18n } from "@/lib/i18n/server";
@@ -36,6 +37,7 @@ export default async function RootLayout({ children }: { readonly children: Reac
       <body>
         <I18nProvider locale={locale} t={t}>
           <TooltipProvider>{children}</TooltipProvider>
+          <Toaster position="top-center" />
         </I18nProvider>
         <Script id="theme-init" strategy="beforeInteractive">
           {THEME_INIT_SCRIPT}

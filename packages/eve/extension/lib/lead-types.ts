@@ -62,6 +62,20 @@ export type LeadView = "leads" | "spam" | "test";
 
 export type LeadFilters = { view?: LeadView; score?: LeadScore | null };
 
+/**
+ * A summary of one view that changes whenever a lead in it is added, edited, analysed or deleted,
+ * cheap enough to poll (see leads-db.ts).
+ */
+export type LeadsVersion = {
+  readonly total: number;
+  /** The highest lead id in the view. Ids only grow, so a higher one is a lead that arrived since. */
+  readonly maxId: number | null;
+  /** The latest `updatedAt` in the view (ISO). */
+  readonly updatedAt: string | null;
+  /** Leads still waiting for their analysis: giving up on one changes this, not `updatedAt`. */
+  readonly pending: number;
+};
+
 export type InboundEmail = {
   readonly resendEmailId: string;
   readonly threadId: string;
@@ -96,6 +110,7 @@ export type LeadStore = {
     pageSize: number,
   ): Promise<{ leads: Lead[]; total: number }>;
   countSpamAndTest(): Promise<{ spam: number; test: number }>;
+  leadsVersion(view: LeadView): Promise<LeadsVersion>;
   threadLeadIsSpam(threadId: string, email: string, withinMs: number): Promise<boolean>;
   subjectForThread(threadId: string): Promise<string | null>;
   updateLead(id: number, edit: LeadEdit): Promise<void>;

@@ -1,25 +1,46 @@
-import { BotIcon, CheckCircle2Icon, HourglassIcon } from "lucide-react";
+import { BotIcon, CheckCircle2Icon, FlameIcon, HourglassIcon, SnowflakeIcon, ThermometerIcon, type LucideIcon } from "lucide-react";
 import type { Messages } from "@/lib/i18n/messages";
-import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
 import { SCORE_LABELS, type LeadScore } from "@mintelligence/eve-lead-intake-core";
 import type { Lead } from "@mintelligence/eve-lead-intake/desk";
 
-export const SCORE_STYLES: Record<LeadScore, string> = {
-  hot: "bg-red-500/15 text-red-700 dark:text-red-300",
-  warm: "bg-amber-500/15 text-amber-700 dark:text-amber-300",
-  cold: "bg-sky-500/15 text-sky-700 dark:text-sky-300",
-};
-export const SCORE_ICONS: Record<LeadScore, string> = { hot: "🔥", warm: "🟠", cold: "🔵" };
+type BadgeVariant = "default" | "brand" | "secondary" | "soft" | "success" | "warning" | "destructive" | "outline";
 
-export function ScoreBadge({ score, reason }: { readonly score: LeadScore | null; readonly reason: string }) {
+export const SCORE_VARIANTS: Record<LeadScore, BadgeVariant> = { hot: "destructive", warm: "warning", cold: "soft" };
+export const SCORE_ICONS: Record<LeadScore, LucideIcon> = { hot: FlameIcon, warm: ThermometerIcon, cold: SnowflakeIcon };
+/** A small idle motion per score icon: the flame flickers, the thermometer pulses, the snowflake turns. */
+export const SCORE_MOTION: Record<LeadScore, string> = {
+  hot: "motion-safe:animate-flicker",
+  warm: "motion-safe:animate-pulse",
+  cold: "motion-safe:animate-[spin_8s_linear_infinite]",
+};
+/** Text color of each score, for the stat cards. */
+export const SCORE_TEXT: Record<LeadScore, string> = { hot: "text-destructive", warm: "text-warning", cold: "text-primary" };
+
+export const STATUS_VARIANTS: Record<Lead["status"], BadgeVariant> = {
+  new: "soft",
+  contacted: "warning",
+  won: "success",
+  lost: "secondary",
+  spam: "destructive",
+};
+
+export function ScoreBadge({ score, reason }: { readonly score: LeadScore | null; readonly reason?: string }) {
   if (!score) return <span className="text-muted-foreground text-xs">—</span>;
+  const Icon = SCORE_ICONS[score];
   return (
-    <span
-      className={cn("inline-block whitespace-nowrap rounded-full px-2 py-0.5 font-medium text-xs", SCORE_STYLES[score])}
-      title={reason || undefined}
-    >
-      {SCORE_ICONS[score]} {SCORE_LABELS[score]}
-    </span>
+    <Badge className="gap-1 whitespace-nowrap" title={reason || undefined} variant={SCORE_VARIANTS[score]}>
+      <Icon className={`size-3 ${SCORE_MOTION[score]}`} />
+      {SCORE_LABELS[score]}
+    </Badge>
+  );
+}
+
+export function StatusBadge({ status, labels }: { readonly status: Lead["status"]; readonly labels: Messages["status"] }) {
+  return (
+    <Badge className="whitespace-nowrap" variant={STATUS_VARIANTS[status]}>
+      {labels[status]}
+    </Badge>
   );
 }
 
@@ -27,7 +48,7 @@ export function ScoreBadge({ score, reason }: { readonly score: LeadScore | null
 export function DetailsSourceBadge({ lead, labels }: { readonly lead: Lead; readonly labels: Messages["source"] }) {
   if (lead.detailsSource === "customer") {
     return (
-      <span className="inline-flex items-center gap-1 text-emerald-700 text-xs dark:text-emerald-300" title={labels.customerTitle}>
+      <span className="inline-flex items-center gap-1 text-success text-xs" title={labels.customerTitle}>
         <CheckCircle2Icon className="size-3.5" />
         {labels.customer}
       </span>
