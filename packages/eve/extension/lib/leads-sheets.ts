@@ -6,7 +6,7 @@ import {
   type LeadFieldValues,
   type LeadStatus,
   oneOf,
-} from "@eve-lead-intake-extension/core";
+} from "@mintelligence/eve-lead-intake-core";
 import { appendRow, readTable, type SheetRecord, serialized, type TabSpec, updateCells } from "./sheets";
 import type {
   AnalysisResult,
@@ -338,7 +338,7 @@ export async function threadLeadIsSpam(threadId: string, email: string, withinMs
   return recent?.lead.status === "spam";
 }
 
-/** The original subject of an email thread, for replies when chat state no longer has it. */
+/** The original subject of an email thread, for replies when the email session no longer has it. */
 export async function subjectForThread(threadId: string): Promise<string | null> {
   const [first] = active((await loadLeads()).leads)
     .filter((stored) => stored.threadId === threadId && stored.lead.subject !== "")

@@ -54,7 +54,7 @@ export const leadsVersion: LeadStore["leadsVersion"] = async (...args) => store(
  */
 export const threadLeadIsSpam: LeadStore["threadLeadIsSpam"] = async (...args) => store().threadLeadIsSpam(...args);
 
-/** The original subject of an email thread, for replies when chat state no longer has it. */
+/** The original subject of an email thread, for replies when the email session no longer has it. */
 export const subjectForThread: LeadStore["subjectForThread"] = async (...args) => store().subjectForThread(...args);
 
 /** An admin's edit from /leads. Fields merge, and customer-confirmed details stay "customer". */

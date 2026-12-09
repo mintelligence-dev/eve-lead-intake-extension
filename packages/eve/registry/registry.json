@@ -1,0 +1,21 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "eve-lead-intake-extension",
+  "homepage": "https://github.com/mintelligence-dev/eve-lead-intake-extension",
+  "items": [
+    {
+      "name": "lead-intake",
+      "type": "registry:item",
+      "title": "Lead intake",
+      "description": "Read inbound customer emails, score and save each lead (Hot / Warm / Cold) in Postgres or a Google Sheet, and reply automatically with a contact-form link.",
+      "dependencies": ["@mintelligence/eve-lead-intake@{{version}}"],
+      "files": [
+        {
+          "path": "lead-intake/lead.ts",
+          "type": "registry:file",
+          "target": "agent/extensions/lead.ts"
+        }
+      ]
+    }
+  ]
+}

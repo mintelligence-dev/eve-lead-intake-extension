@@ -1,189 +1,232 @@
-import { createResendAdapter } from "@resend/chat-sdk-adapter";
-import type { ResendRawMessage } from "@resend/chat-sdk-adapter";
-import type { Message, Thread } from "chat";
-import { chatSdkChannel } from "eve/channels/chat-sdk";
-import { isAutomatedEmail as isAutomated, leadPrompt } from "@eve-lead-intake-extension/core";
+import { isAutomatedEmail, leadPrompt } from "@mintelligence/eve-lead-intake-core";
+import { defineChannel, POST } from "eve/channels";
+import { Resend } from "resend";
 import { redispatchStuckAnalyses } from "../lib/analysis-retry";
-import { createChatState } from "../lib/chat-state";
+import { parseEmailAddress, renderEmail, stripHtml, threadAddress, threadIdFor } from "../lib/email-thread";
 import { formUrl } from "../lib/form-token";
 import { claimFormLink, recordInboundEmail, subjectForThread, threadLeadIsSpam } from "../lib/leads-db";
 import { useMountedConfig } from "../lib/shared";
 
-const config = useMountedConfig();
+// Customer email through Resend, as an eve channel of its own (`defineChannel`), the same way as
+// the LINE channels of the appointment and quotation examples. What a conversation needs between
+// emails (who to write to, the subject, the Message-IDs for In-Reply-To and References, today's
+// reply count) lives in the eve session's channel state, which eve saves with the session. A
+// redelivered webhook is dropped by eve through `idempotencyKey`. So the lead store needs no Redis
+// and no chat-state table: a Google Sheet alone is enough.
+//
+// Webhook: POST /eve/v1/resend, event `email.received`, signed with RESEND_WEBHOOK_SECRET.
 
-// Thread state lives in Redis, else the leads' Postgres, else memory (see chat-state.ts).
-const state = createChatState(config.redisUrl);
+/** What one email thread keeps between emails. Saved with the eve session. */
+interface EmailThreadState {
+  threadId: string | null;
+  /** The customer's address. */
+  to: string | null;
+  /** The subject of the first email; replies go out as "Re: <subject>". */
+  subject: string | null;
+  /** Message-IDs of the thread's emails, oldest first, for In-Reply-To and References. */
+  messageIds: string[];
+  /** Replies sent today (Bangkok date isn't needed: a UTC day is a fine loop guard). */
+  replies: { day: string; count: number } | null;
+}
 
-const resend = createResendAdapter({
-  fromAddress: config.email.fromAddress,
-  fromName: config.email.fromName,
-  ...(config.email.apiKey ? { apiKey: config.email.apiKey } : {}),
-  ...(config.email.webhookSecret ? { webhookSecret: config.email.webhookSecret } : {}),
-});
+const INITIAL: EmailThreadState = { threadId: null, to: null, subject: null, messageIds: [], replies: null };
 
-const { bot, channel, send } = chatSdkChannel({
-  userName: config.email.fromName,
-  adapters: { resend },
-  state,
-  // Email delivers one reply per turn; there is nothing to stream-edit.
-  streaming: false,
-});
+/** Per-email values a webhook passes to the session; merged into the state by `deliver`. */
+type DeliveryState = { threadId?: string; to?: string; subject?: string; messageId?: string };
 
-// eve sends the agent's reply from a later step that rebuilds the thread
-// without going through a webhook, so the Chat instance there was never
-// initialized and the adapter has no state wired in: the reply loses
-// "Re: <subject>" and its In-Reply-To headers. Initialize first (idempotent).
-const initializeBot = () =>
-  (bot as unknown as { ensureInitialized(): Promise<void> }).ensureInitialized();
-
-// Customer replies must reach the inbound address. The sender address
-// (e.g. onboarding@resend.dev while the domain is unverified) doesn't route
-// back to us, so set Reply-To on every outgoing email when configured.
-const replyTo = config.email.replyTo;
-type EmailsClient = { send(payload: Record<string, unknown>, options?: unknown): Promise<unknown> };
-let replyToApplied = false;
-const applyReplyTo = () => {
-  if (!replyTo || replyToApplied) return;
-  const client = (resend as unknown as { getResend(): { emails: EmailsClient } }).getResend();
-  const sendEmail = client.emails.send.bind(client.emails);
-  client.emails.send = (payload, options) => sendEmail({ ...payload, replyTo }, options);
-  replyToApplied = true;
-};
-
-// Never email spam. The agent saves spam with status "spam" and ends with an
-// internal note instead of a reply; both are caught here before sending.
+const MAX_TRACKED_MESSAGES = 100;
 const SPAM_NOTE = "saved as spam";
 const SPAM_LOOKBACK_MS = 30 * 24 * 60 * 60 * 1000;
 
-const postMessage = resend.postMessage.bind(resend);
-resend.postMessage = async (threadId, message) => {
-  await initializeBot();
-  const { toAddress } = resend.decodeThreadId(threadId);
-  if (JSON.stringify(message).includes(SPAM_NOTE) || (await threadLeadIsSpam(threadId, toAddress, SPAM_LOOKBACK_MS))) {
-    console.info("[lead-intake] reply suppressed: lead is spam", { threadId });
-    return {
-      id: `suppressed-${Date.now()}`,
-      threadId,
-      raw: { id: "suppressed", messageId: "", from: "", to: [toAddress], subject: "", createdAt: new Date().toISOString() },
-    };
-  }
-  applyReplyTo();
-  await restoreThreadSubject(threadId);
-  return postMessage(threadId, await withFormLink(threadId, message));
-};
+interface ReceivedEmail {
+  id: string;
+  from: string;
+  subject: string;
+  message_id: string;
+  text?: string | null;
+  html?: string | null;
+  headers?: Record<string, unknown> | null;
+}
 
-// The first reply to a new lead carries a link to the contact form, so the
-// customer can confirm name/phone/company themselves. Added here (not by the
-// model) so the URL is always exact. Never blocks the reply.
-type PostableMessage = Parameters<typeof postMessage>[1];
-async function withFormLink(threadId: string, message: PostableMessage): Promise<PostableMessage> {
+let client: Resend | null = null;
+function resendClient(apiKey: string | undefined): Resend {
+  const key = apiKey || process.env.RESEND_API_KEY;
+  if (!key) throw new Error("Resend API key is required (email.apiKey or RESEND_API_KEY).");
+  client ??= new Resend(key);
+  return client;
+}
+
+/**
+ * Sessions start without auth: nobody signs in to send an email. save_lead tells a customer's lead
+ * from an AI-test-page lead by that (see tools/save_lead.ts).
+ */
+const NO_AUTH = null;
+
+// The first reply to a new lead carries a link to the contact form, so the customer can confirm
+// name/phone/company themselves. Added here (not by the model) so the URL is always exact.
+async function withFormLink(threadId: string, markdown: string): Promise<string> {
   try {
-    if (typeof message !== "string" && !("markdown" in message) && !("raw" in message)) return message;
     const leadId = await claimFormLink(threadId);
     const url = leadId === null ? null : await formUrl(leadId);
-    if (!url) return message;
-    const footer =
+    if (!url) return markdown;
+    return (
+      markdown +
       `\n\n---\n\nเพื่อให้ทีมติดต่อกลับได้สะดวกและรวดเร็ว รบกวนกรอกข้อมูลติดต่อสั้นๆ (ประมาณ 1 นาที):\n` +
       `[กรอกข้อมูลติดต่อกลับ](${url})\n\n` +
-      `To help us get back to you faster, please share your contact details (about 1 minute): ${url}`;
-    if (typeof message === "string") return { markdown: message + footer };
-    if ("markdown" in message) return { ...message, markdown: message.markdown + footer };
-    return { markdown: message.raw + footer };
+      `To help us get back to you faster, please share your contact details (about 1 minute): ${url}`
+    );
   } catch (error) {
     console.warn("[lead-intake] could not add form link", { threadId, error });
-    return message;
+    return markdown;
   }
 }
 
-// The adapter keeps each thread's subject in state for 30 days; without it the
-// reply goes out as "New message". Fall back to the subject saved with the lead.
-const SUBJECT_TTL_MS = 30 * 24 * 60 * 60 * 1000;
-async function restoreThreadSubject(threadId: string) {
-  try {
-    const key = `resend:thread-subject:${threadId}`;
-    if (await state.get(key)) return;
-    const subject = await subjectForThread(threadId);
-    if (subject) await state.setIfNotExists(key, subject, SUBJECT_TTL_MS);
-  } catch (error) {
-    console.warn("[lead-intake] could not restore thread subject", { threadId, error });
-  }
-}
+export default defineChannel<EmailThreadState, { state: EmailThreadState }, { threadId: string }>({
+  state: INITIAL,
+  context: (state) => ({ state }),
 
-function toLeadPrompt(message: Message, type: "new-lead" | "follow-up", leadId?: number): string {
-  const raw = message.raw as ResendRawMessage;
-  return leadPrompt({
-    type,
-    fromEmail: message.author.email ?? raw.from,
-    subject: raw.subject,
-    body: message.text,
-    leadId,
-  });
-}
+  // Each email passes its thread, sender, subject and Message-ID along with the message.
+  deliver(payload, channel) {
+    const incoming = (payload.state ?? {}) as DeliveryState;
+    const { state } = channel;
+    if (incoming.threadId) state.threadId = incoming.threadId;
+    if (incoming.to) state.to = incoming.to;
+    if (incoming.subject && !state.subject) state.subject = incoming.subject;
+    if (incoming.messageId && !state.messageIds.includes(incoming.messageId)) {
+      state.messageIds = [...state.messageIds, incoming.messageId].slice(-MAX_TRACKED_MESSAGES);
+    }
+  },
 
-// Auto-replies, bounces, mailing lists and no-reply senders never reach the
-// agent (see isAutomatedEmail in the core package).
-function isAutomatedEmail(message: Message): boolean {
-  const raw = message.raw as ResendRawMessage;
-  return isAutomated({ from: message.author.email ?? raw.from, headers: raw.headers, ownAddress: config.email.fromAddress });
-}
+  // Re-runs from the admin page and the daily job (`to(resendChannel, { threadId })`): the session
+  // may have ended, so the thread's address and subject come from the thread id and the lead store.
+  async receive({ message, target, ...send }, { from }) {
+    useMountedConfig();
+    const subject = (await subjectForThread(target.threadId).catch(() => null)) ?? undefined;
+    const state: DeliveryState = { threadId: target.threadId, to: threadAddress(target.threadId), subject };
+    return await from(target.threadId).send(message, { ...send, state });
+  },
 
-// Cap agent replies per thread per day, as a last guard against reply loops
-// with senders the header check doesn't recognize.
-const MAX_FOLLOW_UPS_PER_DAY = config.email.maxFollowUpsPerDay;
-async function underFollowUpLimit(thread: Thread): Promise<boolean> {
-  const day = new Date().toISOString().slice(0, 10);
-  const key = `lead-intake:follow-ups:${thread.id}:${day}`;
-  const count = Number((await state.get(key)) ?? 0);
-  if (count >= MAX_FOLLOW_UPS_PER_DAY) return false;
-  await state.set(key, count + 1, 2 * 24 * 60 * 60 * 1000);
-  return true;
-}
+  routes: [
+    POST("/eve/v1/resend", async (request, { from }) => {
+      const config = useMountedConfig();
+      const webhookSecret = config.email.webhookSecret || process.env.RESEND_WEBHOOK_SECRET;
+      if (!webhookSecret) return new Response("Resend webhook secret is not configured.", { status: 503 });
+      const resend = resendClient(config.email.apiKey);
 
-// Resend retries webhooks; handle each inbound email once so a retry can't
-// save the lead twice or send a second reply.
-const SEEN_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-function firstDelivery(message: Message): Promise<boolean> {
-  const raw = message.raw as ResendRawMessage;
-  return state.setIfNotExists(`lead-intake:seen:${raw.id}`, true, SEEN_TTL_MS);
-}
+      const body = await request.text();
+      let event: { type: string; data: { email_id: string } };
+      try {
+        event = resend.webhooks.verify({
+          payload: body,
+          headers: {
+            id: request.headers.get("svix-id") ?? "",
+            timestamp: request.headers.get("svix-timestamp") ?? "",
+            signature: request.headers.get("svix-signature") ?? "",
+          },
+          webhookSecret,
+        }) as typeof event;
+      } catch {
+        return new Response("Bad signature.", { status: 401 });
+      }
+      if (event.type !== "email.received") return new Response(null, { status: 200 });
 
-bot.onNewMention(async (thread: Thread, message: Message) => {
-  if (!(await firstDelivery(message))) return;
-  if (isAutomatedEmail(message)) {
-    console.info("[lead-intake] skipped automated email", { from: message.author.email });
-    return;
-  }
-  await thread.subscribe();
-  const raw = message.raw as ResendRawMessage;
-  // Save the email before the agent runs, so a model outage can't lose the lead.
-  let leadId: number | undefined;
-  try {
-    leadId = await recordInboundEmail({
-      resendEmailId: raw.id,
-      threadId: thread.id,
-      fromEmail: message.author.email ?? raw.from,
-      subject: raw.subject,
-      body: message.text,
-    });
-  } catch (error) {
-    console.error("[lead-intake] could not save inbound email before analysis", error);
-  }
-  await send(toLeadPrompt(message, "new-lead", leadId), { thread, title: raw.subject });
-  // Give earlier emails whose analysis never finished another run.
-  await redispatchStuckAnalyses((row, prompt) => send(prompt, { thread: row.threadId, adapterName: "resend" }));
+      const fetched = await resend.emails.receiving.get(event.data.email_id);
+      if (fetched.error || !fetched.data) {
+        // Let Resend retry: the email can't be read yet.
+        console.error("[lead-intake] could not fetch inbound email", fetched.error);
+        return new Response("Could not fetch the email.", { status: 502 });
+      }
+      const email = fetched.data as unknown as ReceivedEmail;
+      const headers = email.headers ?? {};
+      const sender = parseEmailAddress(email.from);
+
+      // Auto-replies, bounces, mailing lists and no-reply senders never reach the agent.
+      if (isAutomatedEmail({ from: sender, headers: headers as Record<string, string>, ownAddress: config.email.fromAddress })) {
+        console.info("[lead-intake] skipped automated email", { from: sender });
+        return new Response(null, { status: 200 });
+      }
+
+      const threadId = threadIdFor({ from: email.from, messageId: email.message_id, headers });
+      const text = email.text || stripHtml(email.html || "");
+      const state: DeliveryState = { threadId, to: sender, subject: email.subject, messageId: email.message_id };
+      // eve drops a key it has seen, so a webhook Resend delivers again does not run twice.
+      const options = { auth: NO_AUTH, idempotencyKey: `resend:${email.id}`, state };
+
+      // A thread that already has a lead is a follow-up; the first email of a thread is a new lead.
+      // Asked of the lead store, not the session, so a reply days later (after the session ended)
+      // never becomes a second lead.
+      const known = (await subjectForThread(threadId).catch(() => null)) !== null;
+      if (known) {
+        await from(threadId).send(leadPrompt({ type: "follow-up", fromEmail: sender, subject: email.subject, body: text }), options);
+        return new Response(null, { status: 200 });
+      }
+
+      // Save the email before the agent runs, so a model outage can't lose the lead.
+      let leadId: number | undefined;
+      try {
+        leadId = await recordInboundEmail({ resendEmailId: email.id, threadId, fromEmail: sender, subject: email.subject, body: text });
+      } catch (error) {
+        console.error("[lead-intake] could not save inbound email before analysis", error);
+      }
+      await from(threadId).send(leadPrompt({ type: "new-lead", fromEmail: sender, subject: email.subject, body: text, leadId }), {
+        ...options,
+        title: email.subject,
+      });
+
+      // Give earlier emails whose analysis never finished another run, in their own thread.
+      await redispatchStuckAnalyses(async (row, prompt) => {
+        const subject = row.subject || undefined;
+        await from(row.threadId).send(prompt, { auth: NO_AUTH, state: { threadId: row.threadId, to: threadAddress(row.threadId), subject } });
+      });
+      return new Response(null, { status: 200 });
+    }),
+  ],
+
+  events: {
+    // The agent's reply, sent as an email in the thread.
+    async "content.completed"(event, ctx) {
+      const { kind, phase, value } = event.data;
+      if (kind !== "text" || phase === "narration" || typeof value !== "string" || !value.trim()) return;
+      const config = useMountedConfig();
+      const { state } = ctx.channel;
+      if (!state.threadId || !state.to) {
+        console.warn("[lead-intake] reply has no thread to go to");
+        return;
+      }
+
+      // Never email spam. The agent saves spam with status "spam" and ends with an internal note.
+      if (value.includes(SPAM_NOTE) || (await threadLeadIsSpam(state.threadId, state.to, SPAM_LOOKBACK_MS).catch(() => false))) {
+        console.info("[lead-intake] reply suppressed: lead is spam", { threadId: state.threadId });
+        return;
+      }
+
+      // A last guard against reply loops with senders the header check doesn't recognize: the first
+      // reply plus at most maxFollowUpsPerDay follow-up replies a day.
+      const day = new Date().toISOString().slice(0, 10);
+      const sentToday = state.replies?.day === day ? state.replies.count : 0;
+      if (sentToday >= config.email.maxFollowUpsPerDay + 1) {
+        console.info("[lead-intake] follow-up limit reached", { threadId: state.threadId });
+        return;
+      }
+
+      const subject = state.subject ?? (await subjectForThread(state.threadId).catch(() => null));
+      const markdown = await withFormLink(state.threadId, value);
+      const { html, text } = renderEmail(markdown);
+      const last = state.messageIds.at(-1);
+      const fromHeader = config.email.fromName ? `${config.email.fromName} <${config.email.fromAddress}>` : config.email.fromAddress;
+
+      const sent = await resendClient(config.email.apiKey).emails.send({
+        from: fromHeader,
+        to: [state.to],
+        subject: subject ? `Re: ${subject}` : "New message",
+        html,
+        text,
+        ...(config.email.replyTo ? { replyTo: config.email.replyTo } : {}),
+        ...(last ? { headers: { "In-Reply-To": last, References: state.messageIds.join(" ") } } : {}),
+      });
+      if (sent.error) throw new Error(`Failed to send email: ${sent.error.message}`);
+      state.replies = { day, count: sentToday + 1 };
+    },
+  },
 });
 
-bot.onSubscribedMessage(async (thread: Thread, message: Message) => {
-  if (!(await firstDelivery(message))) return;
-  if (isAutomatedEmail(message)) {
-    console.info("[lead-intake] skipped automated email", { from: message.author.email });
-    return;
-  }
-  if (!(await underFollowUpLimit(thread))) {
-    console.info("[lead-intake] follow-up limit reached", { threadId: thread.id });
-    return;
-  }
-  await send(toLeadPrompt(message, "follow-up"), { thread });
-});
-
-export default channel;

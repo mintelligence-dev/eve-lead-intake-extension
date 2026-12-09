@@ -1,5 +1,5 @@
 {
-  "name": "@eve-lead-intake-extension/core",
+  "name": "@mintelligence/eve-lead-intake-core",
   "version": "0.1.0",
   "description": "Lead intake rules without a framework: configurable lead fields, Hot/Warm/Cold scores, automated-email detection, and signed form and session tokens.",
   "keywords": [
@@ -34,7 +34,7 @@
     "prepublishOnly": "npm run build"
   },
   "devDependencies": {
-    "@types/node": "^26.6.1",
+    "@types/node": "^26.6.11",
     "typescript": "^7"
   },
   "engines": {

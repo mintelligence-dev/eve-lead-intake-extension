@@ -4,11 +4,13 @@ Read inbound customer emails, look up the sender's company, score and save each 
 
 [![CI](https://github.com/mintelligence-dev/eve-lead-intake-extension/actions/workflows/ci.yml/badge.svg)](https://github.com/mintelligence-dev/eve-lead-intake-extension/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![eve](https://img.shields.io/badge/eve-1.4-black)](https://eve.dev)
+[![eve](https://img.shields.io/badge/eve-1.9-black)](https://eve.dev)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js)](https://nextjs.org)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?logo=typescript&logoColor=white)](https://www.typescriptlang.org)
-[![eve on npm](https://img.shields.io/npm/v/@eve-lead-intake-extension/eve?label=eve)](https://www.npmjs.com/package/@eve-lead-intake-extension/eve)
-[![core on npm](https://img.shields.io/npm/v/@eve-lead-intake-extension/core?label=core)](https://www.npmjs.com/package/@eve-lead-intake-extension/core)
+[![eve on npm](https://img.shields.io/npm/v/@mintelligence/eve-lead-intake?label=eve)](https://www.npmjs.com/package/@mintelligence/eve-lead-intake)
+[![core on npm](https://img.shields.io/npm/v/@mintelligence/eve-lead-intake-core?label=core)](https://www.npmjs.com/package/@mintelligence/eve-lead-intake-core)
+
+> The packages were renamed: `@eve-lead-intake-extension/eve` is now `@mintelligence/eve-lead-intake`, and `@eve-lead-intake-extension/core` is now `@mintelligence/eve-lead-intake-core`. The old names are deprecated on npm; replace them in `package.json` and your imports, nothing else changes.
 
 **English** · [ภาษาไทย](README.th.md)
 
@@ -16,9 +18,9 @@ Read inbound customer emails, look up the sender's company, score and save each 
 
 <sub>Screenshot data is made up.</sub>
 
-Deploy your own copy of the example app. The button asks for your Resend key, sender address and admin login, and sets up the Postgres database ([step by step](#deploy-the-example-app)):
+Deploy your own copy of the example app. The button asks for your Resend key, sender address, admin login and an AI Gateway key, and sets up the Postgres database ([step by step](#deploy-the-example-app)):
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension&root-directory=examples%2Flead-intake-agent&project-name=lead-intake-agent&repository-name=lead-intake-agent&env=RESEND_API_KEY%2CRESEND_FROM_ADDRESS%2CADMIN_USERNAME%2CADMIN_PASSWORD&envDescription=RESEND_API_KEY%3A%20Resend%20%3E%20API%20Keys%20%28Full%20access%29.%20RESEND_FROM_ADDRESS%3A%20onboarding%40resend.dev%20until%20your%20domain%20is%20verified.%20ADMIN_USERNAME%20%2F%20ADMIN_PASSWORD%3A%20the%20web%20login%20you%20choose.%20Postgres%20%28Neon%29%20is%20set%20up%20on%20this%20page.%20After%20deploying%2C%20add%20the%20Resend%20webhook%20%28see%20README%29.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension%23set-up-resend&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%2C%22envVarPrefix%22%3A%22DATABASE%22%2C%22allowConnectExistingProduct%22%3Atrue%7D%5D)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension&root-directory=examples%2Flead-intake-agent&project-name=lead-intake-agent&repository-name=lead-intake-agent&env=RESEND_API_KEY%2CRESEND_FROM_ADDRESS%2CADMIN_USERNAME%2CADMIN_PASSWORD%2CAI_GATEWAY_API_KEY&envDescription=RESEND_API_KEY%3A%20Resend%20%3E%20API%20Keys%20%28Full%20access%29.%20RESEND_FROM_ADDRESS%3A%20onboarding%40resend.dev%20until%20your%20domain%20is%20verified.%20ADMIN_USERNAME%20%2F%20ADMIN_PASSWORD%3A%20the%20web%20login%20you%20choose.%20AI_GATEWAY_API_KEY%3A%20Vercel%20%3E%20AI%20Gateway%20%3E%20API%20Keys%2C%20with%20a%20budget.%20Postgres%20%28Neon%29%20is%20set%20up%20on%20this%20page.%20After%20deploying%2C%20add%20the%20Resend%20webhook%20%28see%20README%29.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension%23set-up-resend&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%2C%22envVarPrefix%22%3A%22DATABASE%22%2C%22allowConnectExistingProduct%22%3Atrue%7D%5D)
 
 To keep leads in a Google Sheet instead, use [the Google Sheet button](#with-a-google-sheet).
 
@@ -26,8 +28,8 @@ To keep leads in a Google Sheet instead, use [the Google Sheet button](#with-a-g
 
 | | What it is | How to use it |
 |---|---|---|
-| [`packages/eve`](packages/eve) | The eve extension: a Resend email channel, the `save_lead` tool, the context.dev connection (`connection/context`), the intake instructions, a daily job, and a `./desk` export for web pages | `npm install @eve-lead-intake-extension/eve`, then mount it ([Quick start](#quick-start-add-it-to-your-agent)) |
-| [`packages/core`](packages/core) | The rules on their own, with no framework and no dependencies: lead fields, scores, automated-email detection, signed tokens | `npm install @eve-lead-intake-extension/core` |
+| [`packages/eve`](packages/eve) | The eve extension: a Resend email channel, the `save_lead` tool, the context.dev connection (`connection/context`), the intake instructions, a daily job, and a `./desk` export for web pages | `eve add` with one command ([Quick start](#quick-start-add-it-to-your-agent)) |
+| [`packages/core`](packages/core) | The rules on their own, with no framework and no dependencies: lead fields, scores, automated-email detection, signed tokens | `npm install @mintelligence/eve-lead-intake-core` |
 | [`examples/lead-intake-agent`](examples/lead-intake-agent) | A complete app built on the extension: leads table, field settings, customer form and AI test page, styled with [Mintel UI](https://mintel-ui.vercel.app) | [Deploy your own copy](#deploy-the-example-app) |
 
 ## How it works
@@ -63,17 +65,25 @@ Customer ◀── short reply + contact-form link ── Resend ◀┘
 
 ## Quick start: add it to your agent
 
-Already have an eve agent? Install the extension:
+Needs Node.js 24 and an eve project (`npx eve@latest init my-agent`). Add the extension with one command:
 
 ```bash
-npm install @eve-lead-intake-extension/eve
+eve add https://cdn.jsdelivr.net/npm/@mintelligence/eve-lead-intake/r/lead-intake.json
+```
+
+This installs the package and writes `agent/extensions/lead.ts`. In that file, choose where leads are kept (Postgres or a Google Sheet). Then set the Resend values in your environment and point a Resend inbound webhook at `/eve/v1/resend` ([Set up Resend](#set-up-resend)).
+
+Or install it yourself:
+
+```bash
+npm install @mintelligence/eve-lead-intake
 ```
 
 Then mount it with one file:
 
 ```ts
 // agent/extensions/lead.ts
-import lead from "@eve-lead-intake-extension/eve";
+import lead from "@mintelligence/eve-lead-intake";
 
 export default lead({
   databaseUrl: process.env.DATABASE_URL,                         // Postgres, any provider
@@ -82,7 +92,6 @@ export default lead({
   //   spreadsheetId: process.env.GOOGLE_SHEET_ID!,               // the sheet's link or id
   //   serviceAccountKey: process.env.GOOGLE_SERVICE_ACCOUNT_KEY!, // the service account's JSON key
   // },
-  // redisUrl: process.env.REDIS_URL,                             // email thread state; needed on serverless with a sheet
   email: { fromAddress: "leads@mail.example.com", replyTo: "inbox@example.com" },
   enrichment: { contextApiKey: process.env.CONTEXT_API_KEY! }, // leave out to skip company lookup
   form: { baseUrl: "https://leads.example.com" },               // leave out to send no form link
@@ -92,7 +101,7 @@ export default lead({
 
 Your agent gets `lead__save_lead`, the `lead__context` connection (context.dev's MCP server, limited to `brand-retrieve-unified` and `web-search`), the `lead__resend` channel (webhook at `/eve/v1/resend`), the re-analyze route and the daily job. The extension only describes lead intake; your agent keeps its own identity and model.
 
-Web pages and other code outside the agent use `openLeadDesk()` from `@eve-lead-intake-extension/eve/desk`, with the same settings, to read and change leads, fields, form links and admin sessions. The example app shares one config module between the mount and the desk: [`lead-intake.config.ts`](examples/lead-intake-agent/lead-intake.config.ts) and [`lead.desk.ts`](examples/lead-intake-agent/lead.desk.ts). Every setting is described in [`packages/eve`](packages/eve#settings).
+Web pages and other code outside the agent use `openLeadDesk()` from `@mintelligence/eve-lead-intake/desk`, with the same settings, to read and change leads, fields, form links and admin sessions. The example app shares one config module between the mount and the desk: [`lead-intake.config.ts`](examples/lead-intake-agent/lead-intake.config.ts) and [`lead.desk.ts`](examples/lead-intake-agent/lead.desk.ts). Every setting is described in [`packages/eve`](packages/eve#settings).
 
 Needs eve 1.4 or later and Node.js 24.
 
@@ -102,34 +111,35 @@ Leads are kept in **Postgres** or in a **Google Sheet**: pick one button. Everyt
 
 ### With Postgres
 
-[![Deploy with Vercel: Postgres](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension&root-directory=examples%2Flead-intake-agent&project-name=lead-intake-agent&repository-name=lead-intake-agent&env=RESEND_API_KEY%2CRESEND_FROM_ADDRESS%2CADMIN_USERNAME%2CADMIN_PASSWORD&envDescription=RESEND_API_KEY%3A%20Resend%20%3E%20API%20Keys%20%28Full%20access%29.%20RESEND_FROM_ADDRESS%3A%20onboarding%40resend.dev%20until%20your%20domain%20is%20verified.%20ADMIN_USERNAME%20%2F%20ADMIN_PASSWORD%3A%20the%20web%20login%20you%20choose.%20Postgres%20%28Neon%29%20is%20set%20up%20on%20this%20page.%20After%20deploying%2C%20add%20the%20Resend%20webhook%20%28see%20README%29.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension%23set-up-resend&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%2C%22envVarPrefix%22%3A%22DATABASE%22%2C%22allowConnectExistingProduct%22%3Atrue%7D%5D)
+[![Deploy with Vercel: Postgres](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension&root-directory=examples%2Flead-intake-agent&project-name=lead-intake-agent&repository-name=lead-intake-agent&env=RESEND_API_KEY%2CRESEND_FROM_ADDRESS%2CADMIN_USERNAME%2CADMIN_PASSWORD%2CAI_GATEWAY_API_KEY&envDescription=RESEND_API_KEY%3A%20Resend%20%3E%20API%20Keys%20%28Full%20access%29.%20RESEND_FROM_ADDRESS%3A%20onboarding%40resend.dev%20until%20your%20domain%20is%20verified.%20ADMIN_USERNAME%20%2F%20ADMIN_PASSWORD%3A%20the%20web%20login%20you%20choose.%20AI_GATEWAY_API_KEY%3A%20Vercel%20%3E%20AI%20Gateway%20%3E%20API%20Keys%2C%20with%20a%20budget.%20Postgres%20%28Neon%29%20is%20set%20up%20on%20this%20page.%20After%20deploying%2C%20add%20the%20Resend%20webhook%20%28see%20README%29.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension%23set-up-resend&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%2C%22envVarPrefix%22%3A%22DATABASE%22%2C%22allowConnectExistingProduct%22%3Atrue%7D%5D)
 
 The button installs **your own copy**, with your own database, email and login.
 
 1. Click **Deploy with Vercel** and sign in.
 2. Under **Storage**, add **Neon** to create a Postgres database (the free plan works). Pick the **Singapore** region, to match the functions in `vercel.json` (`sin1`).
-3. Fill in the four values it asks for (see [Set up Resend](#set-up-resend) for the first two) and deploy:
+3. Fill in the five values it asks for (see [Set up Resend](#set-up-resend) for the first two) and deploy:
    - `RESEND_API_KEY`
    - `RESEND_FROM_ADDRESS`
    - `ADMIN_USERNAME` and `ADMIN_PASSWORD`: the login you choose
+   - `AI_GATEWAY_API_KEY`: Vercel → **AI Gateway** → API Keys → Create key. Give it a budget (AI Gateway → Budgets) as the spending cap
 4. Finish the Resend steps below, add `RESEND_WEBHOOK_SECRET` and `RESEND_REPLY_TO`, then **Redeploy**.
 5. Send a test email to your inbound address. You can also try the agent right away on the **AI test** page (`/s`); it sends no email.
 
 ### With a Google Sheet
 
-[![Deploy with Vercel: Google Sheet](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension&root-directory=examples%2Flead-intake-agent&project-name=lead-intake-agent&repository-name=lead-intake-agent&env=RESEND_API_KEY%2CRESEND_FROM_ADDRESS%2CADMIN_USERNAME%2CADMIN_PASSWORD%2CGOOGLE_SHEET_ID%2CGOOGLE_SERVICE_ACCOUNT_KEY&envDescription=RESEND_API_KEY%3A%20Resend%20%3E%20API%20Keys%20%28Full%20access%29.%20RESEND_FROM_ADDRESS%3A%20onboarding%40resend.dev%20until%20your%20domain%20is%20verified.%20ADMIN_USERNAME%20%2F%20ADMIN_PASSWORD%3A%20the%20web%20login%20you%20choose.%20GOOGLE_SHEET_ID%3A%20the%20spreadsheet%27s%20link%20or%20id.%20GOOGLE_SERVICE_ACCOUNT_KEY%3A%20the%20service%20account%27s%20JSON%20key%3B%20share%20the%20sheet%20with%20its%20client_email%20as%20Editor.%20Redis%20%28Upstash%29%20is%20set%20up%20on%20this%20page.%20After%20deploying%2C%20add%20the%20Resend%20webhook%20%28see%20README%29.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension%23deploy-the-example-app&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22upstash%22%2C%22productSlug%22%3A%22upstash-kv%22%2C%22allowConnectExistingProduct%22%3Atrue%7D%5D)
+[![Deploy with Vercel: Google Sheet](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension&root-directory=examples%2Flead-intake-agent&project-name=lead-intake-agent&repository-name=lead-intake-agent&env=RESEND_API_KEY%2CRESEND_FROM_ADDRESS%2CADMIN_USERNAME%2CADMIN_PASSWORD%2CGOOGLE_SHEET_ID%2CGOOGLE_SERVICE_ACCOUNT_KEY%2CAI_GATEWAY_API_KEY&envDescription=RESEND_API_KEY%3A%20Resend%20%3E%20API%20Keys%20%28Full%20access%29.%20RESEND_FROM_ADDRESS%3A%20onboarding%40resend.dev%20until%20your%20domain%20is%20verified.%20ADMIN_USERNAME%20%2F%20ADMIN_PASSWORD%3A%20the%20web%20login%20you%20choose.%20AI_GATEWAY_API_KEY%3A%20Vercel%20%3E%20AI%20Gateway%20%3E%20API%20Keys%2C%20with%20a%20budget.%20GOOGLE_SHEET_ID%3A%20the%20spreadsheet%27s%20link%20or%20id.%20GOOGLE_SERVICE_ACCOUNT_KEY%3A%20the%20service%20account%27s%20JSON%20key%3B%20share%20the%20sheet%20with%20its%20client_email%20as%20Editor.%20After%20deploying%2C%20add%20the%20Resend%20webhook%20%28see%20README%29.&envLink=https%3A%2F%2Fgithub.com%2Fmintelligence-dev%2Feve-lead-intake-extension%23deploy-the-example-app)
 
 1. [Set up Google Sheets](#set-up-google-sheets) first: you need the spreadsheet's link and a service account key.
 2. Click **Deploy with Vercel** and sign in.
-3. Under **Storage**, add **Upstash** to create a Redis database (the free plan works); it sets `REDIS_URL`, which keeps email threads together (a sheet can't). Pick the **Singapore** region.
-4. Fill in the six values it asks for and deploy:
+3. Fill in the seven values it asks for and deploy:
    - `RESEND_API_KEY` and `RESEND_FROM_ADDRESS` ([Set up Resend](#set-up-resend))
    - `GOOGLE_SHEET_ID` and `GOOGLE_SERVICE_ACCOUNT_KEY`
    - `ADMIN_USERNAME` and `ADMIN_PASSWORD`: the login you choose
-5. Finish the Resend steps below, add `RESEND_WEBHOOK_SECRET`, `RESEND_REPLY_TO` and `ADMIN_SESSION_SECRET`, then **Redeploy**.
-6. Send a test email to your inbound address, for example "สนใจใช้บริการสินค้า". A row appears in the **Leads** tab within seconds and fills in when the analysis is done.
+   - `AI_GATEWAY_API_KEY`: Vercel → **AI Gateway** → API Keys → Create key. Give it a budget (AI Gateway → Budgets) as the spending cap
+4. Finish the Resend steps below, add `RESEND_WEBHOOK_SECRET`, `RESEND_REPLY_TO` and `ADMIN_SESSION_SECRET`, then **Redeploy**.
+5. Send a test email to your inbound address, for example "สนใจใช้บริการสินค้า". A row appears in the **Leads** tab within seconds and fills in when the analysis is done.
 
-No AI key is needed on Vercel: the deployment signs in to the [AI Gateway](https://vercel.com/ai-gateway) by itself. Environment variable changes apply only after a **Redeploy**.
+The model goes through [AI Gateway](https://vercel.com/ai-gateway) with `AI_GATEWAY_API_KEY`, the same key as the other eve extension examples. Without the key, a Vercel deployment still signs in with its OIDC token, but that has no spending limit of its own. Environment variable changes apply only after a **Redeploy**.
 
 ## Set up Google Sheets
 
@@ -196,12 +206,11 @@ Every variable is described in [`.env.example`](examples/lead-intake-agent/.env.
 |---|---|---|
 | `DATABASE_URL` | ✓ (or a sheet) | Postgres, any provider; the pooled URL on serverless. `POSTGRES_URL` is read when it is missing. |
 | `GOOGLE_SHEET_ID`, `GOOGLE_SERVICE_ACCOUNT_KEY` | ✓ (or Postgres) | A Google Sheet for leads instead of Postgres, and the JSON key of a service account it is shared with ([Set up Google Sheets](#set-up-google-sheets)). Set these or `DATABASE_URL`, not both. |
-| `REDIS_URL` | ✓ on Vercel with a sheet | Email thread state (subjects, Message-IDs, duplicate checks). Without it, state is kept in Postgres, or with a sheet in memory, where it is lost on every cold start and a customer's reply can start a new lead. `KV_URL` is read when it is missing. |
 | `RESEND_API_KEY`, `RESEND_FROM_ADDRESS`, `RESEND_WEBHOOK_SECRET` | ✓ | Email in and out ([Set up Resend](#set-up-resend)) |
 | `RESEND_REPLY_TO` | recommended | Your inbound address |
 | `ADMIN_USERNAME`, `ADMIN_PASSWORD` | ✓ | Web login |
 | `CONTEXT_API_KEY` | recommended | Company lookup by sender through context.dev's MCP server ([Set up context.dev](#set-up-contextdev)). Without it the agent works from the email alone. |
-| `AI_GATEWAY_API_KEY` | off Vercel only | AI Gateway key for running outside Vercel |
+| `AI_GATEWAY_API_KEY` | ✓ | AI Gateway key for the model; give it a budget. On Vercel the OIDC token works without it, with no spending limit of its own |
 | `AI_MODEL`, `AI_FALLBACK_MODEL` | | `provider/model` ids from the [AI Gateway catalog](https://vercel.com/ai-gateway/models). Defaults: `anthropic/claude-haiku-5.5`, falling back to `google/gemini-3.5-flash-lite`. |
 | `GOOGLE_GENERATIVE_AI_API_KEY` | | Call Gemini directly instead of through the Gateway |
 | `COMPANY_NAME`, `PRIVACY_POLICY_URL` | | Shown on the customer form |
@@ -213,7 +222,7 @@ Every variable is described in [`.env.example`](examples/lead-intake-agent/.env.
 ### Costs
 
 - **Model:** one email takes about 3 model calls, roughly 10,000–12,000 input and 600 output tokens, estimated from the instruction sizes. With the default `anthropic/claude-haiku-5.5` that is about **$0.0015 per email** ($0.10 / $0.50 per 1M tokens, AI Gateway prices on 10 Nov 2026). Thai uses more tokens than English. Most Gateway models need paid credits.
-- **Services:** Vercel Hobby is fine for trying it out, but commercial use needs Pro, and Hobby runs the daily job at most once a day. Resend, context.dev, Neon and Upstash have free tiers. With Postgres no Redis is needed: thread state lives in the same database. The Google Sheets API is free within its per-minute quotas (one email takes about a dozen requests).
+- **Services:** Vercel Hobby is fine for trying it out, but commercial use needs Pro, and Hobby runs the daily job at most once a day. Resend, context.dev and Neon have free tiers. No Redis is needed with either store: email thread state lives in the eve session. The Google Sheets API is free within its per-minute quotas (one email takes about a dozen requests).
 
 ## Develop
 
@@ -254,7 +263,7 @@ examples/lead-intake-agent/     the example app
 
 ## Limits
 
-- **Resend only.** `packages/eve/extension/channels/resend.ts` relies on internals of `@resend/chat-sdk-adapter` 0.3; check it first after upgrading.
+- **Resend only.** `packages/eve/extension/channels/resend.ts` is an eve channel on Resend's API; a customer's reply joins its thread through the `References` header, which mail apps keep.
 - **Email-first.** Mounting the extension always adds the email channel. `save_lead` works from other channels, but replies and form links happen over email only.
 - **One admin account**, with no limit on failed login attempts yet.
 - **One database or spreadsheet per process** for the mount and the desk.

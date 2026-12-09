@@ -1,6 +1,6 @@
 {
-  "name": "@eve-lead-intake-extension/eve",
-  "version": "0.1.0",
+  "name": "@mintelligence/eve-lead-intake",
+  "version": "0.2.0",
   "description": "eve extension: read inbound customer emails, score and save each lead (Hot/Warm/Cold), and reply automatically with a contact-form link. Postgres or Google Sheets + Resend.",
   "keywords": [
     "lead",
@@ -29,6 +29,7 @@
   },
   "files": [
     "dist",
+    "r",
     "README.md",
     "LICENSE"
   ],
@@ -47,25 +48,23 @@
     }
   },
   "scripts": {
-    "build": "eve extension build",
+    "build": "eve extension build && node scripts/build-registry.mjs",
     "typecheck": "tsc",
-    "prepublishOnly": "eve extension build"
+    "prepublishOnly": "npm run build"
   },
   "dependencies": {
-    "@chat-adapter/state-memory": "^4.45.0",
-    "@chat-adapter/state-pg": "^4.45.0",
-    "@chat-adapter/state-redis": "^4.45.0",
-    "@eve-lead-intake-extension/core": "0.1.0",
-    "@resend/chat-sdk-adapter": "^0.3.0",
+    "@mintelligence/eve-lead-intake-core": "0.1.0",
     "chat": "^4.45.0",
-    "pg": "^8.16.0",
-    "postgres": "^3.4.9",
+    "hast-util-to-html": "^9.0.7",
+    "mdast-util-to-hast": "^13.2.2",
+    "postgres": "^4.2.0",
+    "resend": "^6.39.0",
     "zod": "^4.5.4"
   },
   "devDependencies": {
-    "@types/node": "^26.6.1",
+    "@types/node": "^26.6.11",
     "@types/pg": "^8.23.1",
-    "eve": "1.4.0",
+    "eve": "1.9.0",
     "typescript": "^7"
   },
   "peerDependencies": {

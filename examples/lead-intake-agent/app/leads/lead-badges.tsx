@@ -1,8 +1,8 @@
 import { BotIcon, CheckCircle2Icon, FlameIcon, HourglassIcon, SnowflakeIcon, ThermometerIcon, type LucideIcon } from "lucide-react";
 import type { Messages } from "@/lib/i18n/messages";
 import { Badge } from "@/components/ui/badge";
-import { SCORE_LABELS, type LeadScore } from "@eve-lead-intake-extension/core";
-import type { Lead } from "@eve-lead-intake-extension/eve/desk";
+import { SCORE_LABELS, type LeadScore } from "@mintelligence/eve-lead-intake-core";
+import type { Lead } from "@mintelligence/eve-lead-intake/desk";
 
 type BadgeVariant = "default" | "brand" | "secondary" | "soft" | "success" | "warning" | "destructive" | "outline";
 

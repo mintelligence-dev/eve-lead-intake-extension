@@ -16,8 +16,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useI18n } from "@/lib/i18n/client";
 import { fmt, type Locale } from "@/lib/i18n/messages";
 import { cn } from "@/lib/utils";
-import { fieldLabel, optionLabel, tableFields, type LeadField } from "@eve-lead-intake-extension/core";
-import type { Lead } from "@eve-lead-intake-extension/eve/desk";
+import { fieldLabel, optionLabel, tableFields, type LeadField } from "@mintelligence/eve-lead-intake-core";
+import type { Lead } from "@mintelligence/eve-lead-intake/desk";
 import { AnalysisBadge } from "./analysis-badge";
 import { DetailsSourceBadge, ScoreBadge, StatusBadge } from "./lead-badges";
 import { DeleteLeadDialog, EditLeadDialog } from "./lead-dialogs";

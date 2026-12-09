@@ -1,4 +1,4 @@
-import type { LeadView } from "@eve-lead-intake-extension/eve/desk";
+import type { LeadView } from "@mintelligence/eve-lead-intake/desk";
 import { desk } from "@/lead.desk";
 
 /** What the leads page polls to notice changes without reloading. */

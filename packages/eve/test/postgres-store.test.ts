@@ -37,7 +37,6 @@ describe.skipIf(!DATABASE_URL)("Postgres lead store", () => {
       leads: await import("../extension/lib/leads-db"),
       fields: await import("../extension/lib/field-config"),
       secret: await import("../extension/lib/app-secret"),
-      chatState: await import("../extension/lib/chat-state"),
     };
   }
 
@@ -234,20 +233,4 @@ describe.skipIf(!DATABASE_URL)("Postgres lead store", () => {
     expect(await fields.usingDefaultFields()).toBe(true);
   });
 
-  it("keeps email thread state in the same database when there is no Redis", async () => {
-    const { chatState } = await load();
-    expect(chatState.chatStateStore(undefined)).toBe("postgres");
-    expect(chatState.chatStateStore("redis://localhost:6379")).toBe("redis");
-    const state = chatState.createChatState(undefined);
-    await state.connect();
-    try {
-      await state.set("thread:subject", "สนใจใช้บริการสินค้า", 60_000);
-      expect(await state.get("thread:subject")).toBe("สนใจใช้บริการสินค้า");
-      const [row] = await admin!`SELECT count(*)::int AS n FROM chat_state_cache WHERE key_prefix = 'lead-intake'`;
-      expect(row!.n).toBe(1);
-      expect(await chatState.deleteExpiredChatState()).toBe(0);
-    } finally {
-      await state.disconnect();
-    }
-  });
 });

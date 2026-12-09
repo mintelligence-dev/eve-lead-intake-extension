@@ -1,10 +1,10 @@
-import type { DetailsSource, LeadAnalysis, LeadFieldValues, LeadScore, LeadStatus } from "@eve-lead-intake-extension/core";
+import type { DetailsSource, LeadAnalysis, LeadFieldValues, LeadScore, LeadStatus } from "@mintelligence/eve-lead-intake-core";
 
 // What every lead store works with. There are two stores with the same
 // functions and the same rules: Postgres (leads-postgres.ts) and Google Sheets
 // (leads-sheets.ts). leads-db.ts picks one from the configuration.
 
-export { LEAD_STATUSES, type LeadStatus } from "@eve-lead-intake-extension/core";
+export { LEAD_STATUSES, type LeadStatus } from "@mintelligence/eve-lead-intake-core";
 
 /**
  * AI analysis of an inbound email. Email leads are saved raw first ("pending")

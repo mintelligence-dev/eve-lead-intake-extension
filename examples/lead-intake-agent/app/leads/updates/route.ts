@@ -1,4 +1,4 @@
-import type { LeadView } from "@eve-lead-intake-extension/eve/desk";
+import type { LeadView } from "@mintelligence/eve-lead-intake/desk";
 import { leadUpdates } from "@/lib/lead-updates";
 import { isAdmin } from "@/lib/require-admin";
 

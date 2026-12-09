@@ -1,6 +1,6 @@
 "use client";
 
-import type { LeadView } from "@eve-lead-intake-extension/eve/desk";
+import type { LeadView } from "@mintelligence/eve-lead-intake/desk";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useTransition } from "react";
 import { toast } from "@/components/ui/toast";
