@@ -54,17 +54,17 @@
   },
   "dependencies": {
     "@mintelligence/eve-lead-intake-core": "0.1.0",
-    "chat": "^4.45.0",
+    "chat": "^4.48.0",
     "hast-util-to-html": "^9.0.7",
     "mdast-util-to-hast": "^13.2.2",
-    "postgres": "^4.2.0",
-    "resend": "^6.39.0",
+    "postgres": "^4.3.0",
+    "resend": "^6.44.0",
     "zod": "^4.5.4"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@types/pg": "^8.23.1",
-    "eve": "1.9.0",
+    "eve": "1.11.0",
     "typescript": "^7"
   },
   "peerDependencies": {
