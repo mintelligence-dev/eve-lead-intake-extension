@@ -37,7 +37,7 @@
     "@streamdown/math": "^1.0.2",
     "@streamdown/mermaid": "^1.0.2",
     "@tailwindcss/postcss": "^4.3.0",
-    "@vercel/connect": "2.9.8",
+    "@vercel/connect": "3.0.5",
     "ai": "^7.1.1",
     "chat": "^4.45.0",
     "class-variance-authority": "^0.7.1",
